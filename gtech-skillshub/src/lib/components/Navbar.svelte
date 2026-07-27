@@ -32,6 +32,7 @@
 			<a href="/about" class="transition-colors hover:text-white">About</a>
 			<a href="/programs" class="transition-colors hover:text-white">Programs</a>
 			<a href="/opportunities" class="transition-colors hover:text-white">Opportunities</a>
+			<a href="/learn" class="transition-colors hover:text-white">Learn</a>
 			<a href="/contact" class="transition-colors hover:text-white">Contact</a>
 		</div>
 
@@ -81,6 +82,12 @@
 			class="text-2xl font-bold text-white"
 			on:click={() => (isMobileOpen = false)}>Opportunities</a
 		>
+		<a
+		href="/learn"
+			class="hover:text-[#4ADE80] transition-colors font-bold"
+			on:click={() => (isMobileOpen = false)}>Learn</a
+		>
+
 		<a href="/contact" class="text-2xl font-bold text-white" on:click={() => (isMobileOpen = false)}
 			>Contact</a
 		>
