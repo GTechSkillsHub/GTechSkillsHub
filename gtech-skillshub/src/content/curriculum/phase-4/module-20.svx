@@ -5,6 +5,45 @@ time: "Capstone"
 requiresPython: true
 ---
 
+<script>
+	import VideoPlayer from '$lib/components/lms/VideoPlayer.svelte';
+	import Takeaways from '$lib/components/lms/Takeaways.svelte';
+	import AiSandbox from '$lib/components/lms/AiSandbox.svelte';
+	import PyodideRunner from '$lib/components/lms/PyodideRunner.svelte';
+
+	const pythonCode = `print('Capstone Project: Community Data Analyzer')
+
+# 1. Your collected community data
+survey_data = [
+    {'respondent': 'Shop Owner', 'issue': 'Supply Chain Delay', 'severity': 4},
+    {'respondent': 'Teacher', 'issue': 'Internet Access', 'severity': 5},
+    {'respondent': 'Farmer', 'issue': 'Supply Chain', 'severity': 4},
+    {'respondent': 'Student', 'issue': 'Internet Access', 'severity': 5}
+]
+
+# 2. Automation Function to find the most critical issue
+def analyze_community_needs(data):
+    issue_counts = {}
+    for entry in data:
+        # Standardize text
+        issue = str(entry.get('issue', 'Unknown')).lower()
+        if 'supply' in issue or 'chain' in issue:
+            issue = 'supply chain'
+
+        if issue in issue_counts:
+            issue_counts[issue] += 1
+        else:
+            issue_counts[issue] = 1
+
+    print('Analysis Complete. High Priority Needs Identified:')
+    for issue, count in issue_counts.items():
+        print(f'- {issue.title()}: Mentioned {count} times')
+
+# 3. Execution
+analyze_community_needs(survey_data)`;
+
+</script>
+
 <VideoPlayer src="/videos/phase-4-module-20.mp4" />
 
 ## Introduction
@@ -43,38 +82,7 @@ To fulfill your technical requirement, you can use Python to analyze data you ha
 
 Modify the `survey_data` to reflect the actual problem you are trying to solve for your capstone project. *Note: There is a deliberate bug in the variable naming in the function. Practice your debugging skills, fix the defect, and run your analysis!*
 
-<PyodideRunner initialCode="
-print('--- Capstone Project: Community Data Analyzer ---')
-
-# 1. Your collected community data
-survey_data = [
-    {'respondent': 'Shop Owner', 'issue': 'Supply Chain Delay', 'severity': 4},
-    {'respondent': 'Teacher', 'issue': 'Internet Access', 'severity': 5},
-    {'respondent': 'Farmer', 'issue': 'Supply Chain', 'severity': 4},
-    {'respondent': 'Student', 'issue': 'Internet Access', 'severity': 5}
-]
-
-# 2. Automation Function to find the most critical issue
-def analyze_community_needs(data):
-    issue_counts = {}
-    for entry in data:
-        # Standardize text
-        issue = str(entry.get('issue', 'Unknown')).lower()
-        if 'supply' in issue or 'chain' in issue:
-            issue = 'supply chain'
-
-        if issue in issue_counts:
-            issue_counts[issue] += 1
-        else:
-            issue_counts[issue] = 1
-
-    print('Analysis Complete. High Priority Needs Identified:')
-    for issue, count in issue_counts.items():
-        print(f'- {issue.title()}: Mentioned {count} times')
-
-# 3. Execution
-analyze_community_needs(survey_data)
-" />
+<PyodideRunner initialCode={pythonCode} />
 
 If you are stuck on your project idea, or if your Python code is broken, use the AI Capstone Coach below.
 

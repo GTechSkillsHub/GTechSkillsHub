@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { Play, Loader2, Code2, Terminal } from 'lucide-svelte';
 
-	// The default code injected from the MDsveX file
 	export let initialCode: string = "print('Hello, GTech SkillsHub!')";
 
 	let code = initialCode;
@@ -10,11 +9,9 @@
 	let isLoading = true;
 	let isRunning = false;
 
-	// We use 'any' here because Pyodide is injected globally on the window
 	let pyodide: any = null;
 
 	onMount(async () => {
-		// Wait for the script to load in the <svelte:head>
 		const checkPyodide = setInterval(async () => {
 			if (window.loadPyodide) {
 				clearInterval(checkPyodide);
@@ -23,9 +20,24 @@
 						indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 					});
 
-					// Intercept Python's stdout (print statements) and pipe it to our output variable
+					// Intercept Python's stdout (print statements)
 					pyodide.setStdout({ batched: (msg: string) => (output += msg + '\n') });
 					pyodide.setStderr({ batched: (msg: string) => (output += msg + '\n') });
+
+					// NEW: Teach Python to use the browser's prompt() popup for input()
+					await pyodide.runPythonAsync(`
+import builtins
+import js
+
+def custom_input(prompt_text=""):
+    # Trigger the browser's native prompt dialog
+    res = js.prompt(prompt_text)
+    # If the user clicks cancel, return an empty string instead of crashing
+    return res if res is not None else ""
+
+# Override the default Python input function
+builtins.input = custom_input
+					`);
 
 					isLoading = false;
 				} catch (err) {
@@ -45,10 +57,8 @@
 		output = ''; // Clear previous output
 
 		try {
-			// Execute the Python code asynchronously
 			await pyodide.runPythonAsync(code);
 		} catch (err: any) {
-			// Catch syntax errors or runtime exceptions and print them to the terminal
 			output += err.toString() + '\n';
 		} finally {
 			isRunning = false;
@@ -56,14 +66,13 @@
 	}
 </script>
 
+<!-- The rest of your HTML (svelte:head, editor, and terminal) remains exactly the same below this... -->
 <svelte:head>
-	<!-- Load the Pyodide WebAssembly script -->
 	<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
 </svelte:head>
 
 <div class="my-8 overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-900 shadow-xl font-sans">
 
-	<!-- Header Bar -->
 	<div class="flex items-center justify-between border-b border-slate-700 bg-slate-800 px-6 py-4">
 		<div class="flex items-center gap-2 text-slate-300 font-bold">
 			<Code2 size={20} class="text-blue-400" />
@@ -88,9 +97,7 @@
 		</button>
 	</div>
 
-	<!-- Code Editor Area -->
 	<div class="relative p-2">
-		<!-- We use a standard textarea for simplicity, styled to look like an IDE -->
 		<textarea
 			bind:value={code}
 			spellcheck="false"
@@ -99,7 +106,6 @@
 		></textarea>
 	</div>
 
-	<!-- Terminal Output Area -->
 	<div class="border-t border-slate-800 bg-black p-6">
 		<div class="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-slate-500 uppercase">
 			<Terminal size={14} />

@@ -1,11 +1,21 @@
 import adapter from '@sveltejs/adapter-auto';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { mdsvex } from 'mdsvex';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
+	// 1. Tell Svelte to treat both .svelte and .svx files as components
+	extensions: ['.svelte', '.svx'],
+
+	// 2. Add mdsvex to the preprocess array so it compiles the markdown BEFORE Vite sees it
+	preprocess: [
+		vitePreprocess(),
+		mdsvex({
+			extensions: ['.svx']
+		})
+	],
+
 	kit: {
-		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
-		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
-		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
 		adapter: adapter()
 	}
 };

@@ -5,7 +5,35 @@ time: "45 Minutes"
 requiresPython: true
 ---
 
+<script>
+	import VideoPlayer from '$lib/components/lms/VideoPlayer.svelte';
+	import Takeaways from '$lib/components/lms/Takeaways.svelte';
+	import AiSandbox from '$lib/components/lms/AiSandbox.svelte';
+	import PyodideRunner from '$lib/components/lms/PyodideRunner.svelte';
+
+	const pythonCode = `print('Welcome to the GTech SkillsHub & MTN ACE Eligibility Calculator!')
+
+# 1. Input and Variables
+user_name = input('What is your name? ')
+user_age_text = input('How old are you? ')
+
+# 2. Data Types (Converting the text input into an integer number)
+user_age = int(user_age_text)
+
+# 3. Conditions
+if 18 <= user_age <= 29:
+    print('Hello ' + user_name + '! You are eligible for programs like MTN ACE Tech. Time to build some startups.')
+elif user_age < 18:
+    years_left = 18 - user_age
+    print('Hello ' + user_name + '! You have ' + str(years_left) + ' years left until adulthood.')
+else:
+    print('Hello ' + user_name + '! You are outside the 18-29 youth bracket, but it is never too late to code.')`;
+</script>
+
 <VideoPlayer src="/videos/phase-2-module-9.mp4" />
+
+
+
 
 ## Introduction
 
@@ -45,25 +73,7 @@ Enough theory. It is time to write actual code. The sandbox below runs a real Py
 
 Run the code, interact with it, and then try changing the variable names or the text inside the `print()` statements to see what happens. If you break it, don't panic—just reset it.
 
-<PyodideRunner initialCode="
-print('Welcome to the GTech SkillsHub & MTN ACE Eligibility Calculator!')
-
-# 1. Input and Variables
-user_name = input('What is your name? ')
-user_age_text = input('How old are you? ')
-
-# 2. Data Types (Converting the text input into an integer number)
-user_age = int(user_age_text)
-
-# 3. Conditions
-if 18 <= user_age <= 29:
-    print('Hello ' + user_name + '! You are eligible for programs like MTN ACE Tech. Time to build some startups.')
-elif user_age < 18:
-    years_left = 18 - user_age
-    print('Hello ' + user_name + '! You have ' + str(years_left) + ' years left until adulthood.')
-else:
-    print('Hello ' + user_name + '! You are outside the 18-29 youth bracket, but it is never too late to code.')
-" />
+<PyodideRunner initialCode={pythonCode} />
 
 ## Reflection
 

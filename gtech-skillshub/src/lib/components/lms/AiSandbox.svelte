@@ -66,9 +66,7 @@
 		</div>
 		<div>
 			<h3 class="font-bold tracking-wide">AI Sandbox</h3>
-			<p class="text-xs text-slate-400 flex items-center gap-1">
-				<Sparkles size={10} /> Safe Exploratory Learning
-			</p>
+
 		</div>
 	</div>
 

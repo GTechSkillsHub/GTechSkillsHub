@@ -5,7 +5,38 @@ time: "45 Minutes"
 requiresPython: true
 ---
 
+<script>
+	import VideoPlayer from '$lib/components/lms/VideoPlayer.svelte';
+	import Takeaways from '$lib/components/lms/Takeaways.svelte';
+	import AiSandbox from '$lib/components/lms/AiSandbox.svelte';
+	import PyodideRunner from '$lib/components/lms/PyodideRunner.svelte';
+
+	const pythonCode = `print('GTech SkillsHub SME Inventory Manager')
+
+# 1. Data Structures: A List containing Dictionaries (JSON format)
+inventory = [
+    {'item': 'Solar Lamps', 'quantity': 12, 'price': 15000},
+    {'item': 'Water Filters', 'quantity': 3, 'price': 8500},
+    {'item': 'Phone Chargers', 'quantity': 25, 'price': 3000}
+]
+
+# 2. Function: Reusable logic to automate a check
+def check_low_stock(product_list, limit):
+    print('Checking for items with less than ' + str(limit) + ' in stock...')
+    for product in product_list:
+        if product['quantity'] < limit:
+            print('WARNING: Low stock on ' + product['item'])
+        else:
+            print('Stock OK: ' + product['item'])
+
+# 3. Execution: Calling the function
+check_low_stock(inventory, 5)`;
+</script>
+
 <VideoPlayer src="/videos/phase-3-module-11.mp4" />
+
+
+
 
 ## Introduction
 
@@ -21,7 +52,7 @@ By learning how to group data together and write reusable scripts, you can build
 
 To solve real-world problems, you need to organize related information efficiently. Python provides powerful "data structures" to handle this:
 * **Lists:** An ordered collection of items, much like a single column in a spreadsheet.
-* **Dictionaries:** A Dictionary allows you to store data in "key-value" pairs. You write it using curly braces: `student = {"name": "Aisha", "score": 95}`.
+* **Dictionaries:** A Dictionary allows you to store data in "key-value" pairs. You write it using curly braces: `student = &#123;"name": "Aisha", "score": 95&#125;`.
 
 Python Dictionaries are especially powerful because they directly map to **JSON** (JavaScript Object Notation). JSON is the standard lightweight data-interchange format used across the internet because it facilitates seamless integration between entirely different computer systems and platforms.
 
@@ -45,28 +76,7 @@ It is time to automate a business process. The sandbox below simulates a small e
 
 Run the code. Then, try adding a new product to the `inventory` list, or change the `limit` inside the function to see how the automation adapts.
 
-<PyodideRunner initialCode="
-print('--- GTech SkillsHub SME Inventory Manager ---')
-
-# 1. Data Structures: A List containing Dictionaries (JSON format)
-inventory = [
-    {'item': 'Solar Lamps', 'quantity': 12, 'price': 15000},
-    {'item': 'Water Filters', 'quantity': 3, 'price': 8500},
-    {'item': 'Phone Chargers', 'quantity': 25, 'price': 3000}
-]
-
-# 2. Function: Reusable logic to automate a check
-def check_low_stock(product_list, limit):
-    print('Checking for items with less than ' + str(limit) + ' in stock...')
-    for product in product_list:
-        if product['quantity'] < limit:
-            print('WARNING: Low stock on ' + product['item'])
-        else:
-            print('Stock OK: ' + product['item'])
-
-# 3. Execution: Calling the function
-check_low_stock(inventory, 5)
-" />
+<PyodideRunner initialCode={pythonCode} />
 
 If you run into an error while experimenting with the code, use the AI Sandbox below. Paste your broken code or the error message, and the coach will help you practice early defect detection.
 

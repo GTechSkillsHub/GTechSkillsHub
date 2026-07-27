@@ -5,6 +5,13 @@ time: "45 Minutes"
 requiresPython: false
 ---
 
+<script>
+	import VideoPlayer from '$lib/components/lms/VideoPlayer.svelte';
+	import Takeaways from '$lib/components/lms/Takeaways.svelte';
+	import AiSandbox from '$lib/components/lms/AiSandbox.svelte';
+	import PyodideRunner from '$lib/components/lms/PyodideRunner.svelte';
+</script>
+
 <VideoPlayer src="/videos/phase-2-module-8.mp4" />
 
 ## Introduction
