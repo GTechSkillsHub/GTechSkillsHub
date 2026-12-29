@@ -290,7 +290,7 @@ export const siteData = {
             audience: 'Youth with basic computer literacy',
             outcomes: ["Python Basics", "Problem-Solving", "Simple Projects"],
             image: '/program-coding.jpg',
-            fullDescription: "This hands-on web development course teaches HTML, CSS, and JavaScript so students can build responsive websites and a portfolio project.",
+            fullDescription: "This hands-on course teaches Python from the very beginning. Students learn variables, logic, loops, and functions, then build simple applications and a final portfolio project.",
             curriculum: [
                 "Introduction to Python",
                 "Variables, Data Types, and Logic",
@@ -383,14 +383,14 @@ export const siteData = {
             },
             { 
                 num: "3", 
-                title: "Enter Donation Amount", 
-                desc: "Enter how much you wish to contribute & submit.",
+                title: "Enter Your Pledge", 
+                desc: "Enter how much you wish to give. No payment is taken here.",
                 icon: CreditCard 
             },
             { 
                 num: "4", 
-                title: "Receive Confirmation", 
-                desc: "Get instant receipts and updates on donation.",
+                title: "We Contact You", 
+                desc: "We email you with how to complete your donation.",
                 icon: CheckCircle 
             }
         ],

@@ -1,11 +1,18 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import type { ActionData } from './$types';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { siteData } from '$lib/data';
 	import { CheckCircle2, ArrowRight } from 'lucide-svelte';
-	import { PUBLIC_WEB3FORMS_ACCESS_KEY } from '$env/static/public';
+	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
 	import Alert from '$lib/components/Alert.svelte';
 
 	const { hero, requirements, steps } = siteData.applyPage;
+	export let form: ActionData;
+	export let data;
+	$: ({ programs } = data);
+
 	let selectedProgram = '';
 
 	// form state
@@ -16,9 +23,9 @@
 	let motivation = '';
 	let isSubmitting = false;
 	// Alert State
-	let alertVisible = false;
-	let alertType: 'success' | 'error' = 'success';
-	let alertMessage = '';
+	let alertVisible = !!form?.message;
+	let alertType: 'success' | 'error' = form?.success === false ? 'error' : 'success';
+	let alertMessage = form?.message ?? '';
 
 	function triggerAlert(type: 'success' | 'error', msg: string) {
 		alertType = type;
@@ -27,65 +34,24 @@
 		setTimeout(() => (alertVisible = false), 5000);
 	}
 
-	async function handleSubmit() {
-		// Validate required fields
-		if (!name || !age || !phone || !location || !selectedProgram || !motivation) {
-			triggerAlert('error', 'Please complete all required fields.');
-			return;
-		}
-
+	const handleSubmit: SubmitFunction = () => {
 		isSubmitting = true;
-
-		// Prepare the data for Web3Forms
-		const formData = new FormData();
-		formData.append('access_key', PUBLIC_WEB3FORMS_ACCESS_KEY);
-		formData.append('name', name);
-		formData.append('age', age.toString());
-		formData.append('phone', phone);
-		formData.append('location', location);
-		formData.append('program', selectedProgram);
-		formData.append('message', motivation);
-		formData.append('subject', 'New Program Application from GTech SkillsHub Website');
-
-		try {
-			// Send to Web3Forms API
-			const response = await fetch('https://api.web3forms.com/submit', {
-				method: 'POST',
-				body: formData
-			});
-
-			// Check HTTP status before parsing JSON
-			if (!response.ok) {
-				throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
-			}
-
-			const result = await response.json();
-
-			if (result.success) {
-				triggerAlert(
-					'success',
-					'Application submitted successfully! We will review your application and contact you soon.'
-				);
-				// Reset form
-				name = '';
-				age = '';
-				phone = '';
-				location = '';
-				selectedProgram = '';
-				motivation = '';
-			} else {
-				triggerAlert('error', 'Something went wrong. Please try again.');
-			}
-		} catch (err) {
-			if (import.meta.env.DEV) {
-				console.error('Application form error:', err);
-			}
-			triggerAlert('error', 'Submission failed. Please try again later.');
-		} finally {
+		return async ({ result }) => {
 			isSubmitting = false;
-		}
-	}
+			if (result.type === 'success') {
+				triggerAlert('success', result.data?.message);
+				name = phone = location = selectedProgram = motivation = '';
+				age = '';
+			} else if (result.type === 'failure') {
+				triggerAlert('error', result.data?.message);
+			} else {
+				triggerAlert('error', 'Could not reach the server. Please try again.');
+			}
+		};
+	};
 </script>
+
+<Seo title="Apply" description={hero.subtitle} />
 
 <Alert
 	visible={alertVisible}
@@ -93,8 +59,6 @@
 	message={alertMessage}
 	onClose={() => (alertVisible = false)}
 />
-
-
 
 <div class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900">
 	<section
@@ -164,7 +128,17 @@
 							<p class="text-slate-500">Fill in your details correctly. All fields are required.</p>
 						</div>
 
-						<form class="space-y-6" on:submit|preventDefault={handleSubmit}>
+						<form class="space-y-6" method="POST" use:enhance={handleSubmit}>
+							<div class="hidden" aria-hidden="true">
+								<label
+									>Leave this empty <input
+										type="text"
+										name="website"
+										tabindex="-1"
+										autocomplete="off"
+									/></label
+								>
+							</div>
 							<div class="grid gap-6 md:grid-cols-2">
 								<div class="space-y-2">
 									<label for="name" class="ml-1 text-sm font-bold text-slate-700">Full Name</label>
@@ -239,8 +213,8 @@
 									required
 									class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
 								>
-									<option value="" disabled selected>Select a program</option>
-									{#each siteData.programs as prog}
+									<option value="" disabled>Select a program</option>
+									{#each programs as prog}
 										<option value={prog.title}>{prog.title} ({prog.duration})</option>
 									{/each}
 								</select>

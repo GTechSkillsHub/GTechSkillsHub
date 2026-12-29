@@ -10,6 +10,7 @@
 
 {#if visible}
 	<div
+		role={type === 'error' ? 'alert' : 'status'}
 		transition:fly={{ y: 50, duration: 300 }}
 		class="fixed right-6 bottom-6 z-[100] w-full max-w-sm md:w-auto"
 	>
@@ -34,7 +35,11 @@
 				<p class="mt-1 text-sm leading-relaxed text-slate-600">{message}</p>
 			</div>
 
-			<button on:click={onClose} class="text-slate-400 transition-colors hover:text-slate-600">
+			<button
+				aria-label="Dismiss"
+				on:click={onClose}
+				class="text-slate-400 transition-colors hover:text-slate-600"
+			>
 				<X size={18} />
 			</button>
 		</div>

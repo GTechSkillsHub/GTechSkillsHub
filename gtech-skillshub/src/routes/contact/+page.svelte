@@ -1,13 +1,18 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import type { ActionData } from './$types';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import AccordionItem from '$lib/components/AccordionItem.svelte';
 	import { siteData } from '$lib/data';
-	import { PUBLIC_WEB3FORMS_ACCESS_KEY } from '$env/static/public';
-	import Alert from '$lib/components/Alert.svelte'; 
+	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
+	import Alert from '$lib/components/Alert.svelte';
 
 	const { hero, infoCards } = siteData.contactPage;
 
 	// Contact form state
+	export let form: ActionData;
+
 	let firstName = '';
 	let lastName = '';
 	let email = '';
@@ -15,71 +20,41 @@
 	let message = '';
 	let isSubmitting = false;
 	// Alert State
-    let alertVisible = false;
-    let alertType: 'success' | 'error' = 'success';
-    let alertMessage = '';
+	let alertVisible = !!form?.message;
+	let alertType: 'success' | 'error' = form?.success === false ? 'error' : 'success';
+	let alertMessage = form?.message ?? '';
 
-    function triggerAlert(type: 'success' | 'error', msg: string) {
-        alertType = type;
-        alertMessage = msg;
-        alertVisible = true;
-        setTimeout(() => alertVisible = false, 5000);
-    }
-
-	async function handleContactSubmit() {
-		// Validate required fields
-		if (!firstName || !lastName || !email || !message) {
-			triggerAlert('error', 'Please fill in all required fields.');
-			return;
-		}
-
-		isSubmitting = true;
-
-		// Prepare the data for Web3Forms
-		const formData = new FormData();
-		formData.append('access_key', PUBLIC_WEB3FORMS_ACCESS_KEY);
-		formData.append('name', `${firstName} ${lastName}`);
-		formData.append('email', email);
-		formData.append('phone', phone || 'Not provided');
-		formData.append('message', message);
-		formData.append('subject', 'New Contact from GTech SkillsHub Website');
-
-		try {
-			// Send to Web3Forms API
-			const response = await fetch('https://api.web3forms.com/submit', {
-				method: 'POST',
-				body: formData
-			});
-
-			if (!response.ok) {
-				throw new Error(`HTTP error: ${response.status}`);
-			}
-
-			const result = await response.json();
-
-			if (result.success) {
-				triggerAlert('error','Message sent successfully! We will get back to you soon.');
-				// Reset form
-				firstName = '';
-				lastName = '';
-				email = '';
-				phone = '';
-				message = '';
-			} else {
-				triggerAlert('error', 'Something went wrong. Please try again.');
-			}		} catch (err) {
-			if (import.meta.env.DEV) {
-				console.error('Contact form error:', err);
-			}
-			triggerAlert('error', 'connecting to the server. Please try again later.');
-		} finally {
-			isSubmitting = false;
-		}
+	function triggerAlert(type: 'success' | 'error', msg: string) {
+		alertType = type;
+		alertMessage = msg;
+		alertVisible = true;
+		setTimeout(() => (alertVisible = false), 5000);
 	}
+
+	const handleContactSubmit: SubmitFunction = () => {
+		isSubmitting = true;
+		return async ({ result }) => {
+			isSubmitting = false;
+			if (result.type === 'success') {
+				triggerAlert('success', result.data?.message);
+				firstName = lastName = email = phone = message = '';
+			} else if (result.type === 'failure') {
+				triggerAlert('error', result.data?.message);
+			} else {
+				triggerAlert('error', 'Could not reach the server. Please try again.');
+			}
+		};
+	};
 </script>
 
-<Alert visible={alertVisible} type={alertType} message={alertMessage} onClose={() => alertVisible = false} />
+<Seo title="Contact" description={hero.subtitle} />
 
+<Alert
+	visible={alertVisible}
+	type={alertType}
+	message={alertMessage}
+	onClose={() => (alertVisible = false)}
+/>
 
 <div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
 	<section
@@ -114,11 +89,6 @@
 						class="relative h-64 overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-lg md:h-80"
 					>
 						<img src="/contact.jpg" alt="Contact Us" class="h-full w-full object-cover" />
-						<div
-							class="absolute inset-0 -z-10 flex items-center justify-center bg-slate-200 font-medium text-slate-500"
-						>
-							[Image: /contact.jpg]
-						</div>
 					</div>
 				</Reveal>
 
@@ -146,7 +116,22 @@
 				<div class="h-full rounded-[2rem] border border-slate-100 bg-white p-8 shadow-xl md:p-12">
 					<h2 class="mb-8 text-xl font-bold text-[#4ADE80]">Contact Information</h2>
 
-					<form class="space-y-6" on:submit|preventDefault={handleContactSubmit}>
+					<form
+						class="space-y-6"
+						method="POST"
+						action="?/message"
+						use:enhance={handleContactSubmit}
+					>
+						<div class="hidden" aria-hidden="true">
+							<label
+								>Leave this empty <input
+									type="text"
+									name="website"
+									tabindex="-1"
+									autocomplete="off"
+								/></label
+							>
+						</div>
 						<div class="grid gap-6 md:grid-cols-2">
 							<div class="space-y-2">
 								<label for="first-name" class="ml-1 text-sm font-bold text-slate-700"

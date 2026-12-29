@@ -1,13 +1,18 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import type { ActionData } from './$types';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import AccordionItem from '$lib/components/AccordionItem.svelte';
 	import { siteData } from '$lib/data';
-	import { ArrowRight } from 'lucide-svelte';
-	import Alert from '$lib/components/Alert.svelte'; 
+	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
+	import Alert from '$lib/components/Alert.svelte';
 
 	const { hero, steps, faq } = siteData.donatePage;
 
 	// Donation form state
+	export let form: ActionData;
+
 	let donorName = '';
 	let donorPhone = '';
 	let donorEmail = '';
@@ -16,47 +21,43 @@
 	let msg = '';
 	let isSubmitting = false;
 	// Alert State
-    let alertVisible = false;
-    let alertType: 'success' | 'error' = 'success';
-    let alertMessage = '';
+	let alertVisible = !!form?.message;
+	let alertType: 'success' | 'error' = form?.success === false ? 'error' : 'success';
+	let alertMessage = form?.message ?? '';
 
-    function triggerAlert(type: 'success' | 'error', msg: string) {
-        alertType = type;
-        alertMessage = msg;
-        alertVisible = true;
-        setTimeout(() => alertVisible = false, 5000);
-    }
-
-	async function handleDonateSubmit() {
-		if (!donorName || !donorEmail || amount === '' || amount === null) {
-			alert('Please fill required fields.');
-			return;
-		}
-		isSubmitting = true;
-		try {
-			const res = await fetch('/api/donate', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ donorName, donorPhone, donorEmail, amount, cause, msg })
-			});
-			if (!res.ok) {
-				triggerAlert('error', 'Donation submission failed.');
-			}
-			triggerAlert('success', 'Thank you for your donation intent.');
-			donorName = donorPhone = donorEmail = msg = '';
-			amount = '';
-			cause = 'General Support';
-			
-		} catch (err) {
-			triggerAlert('error', 'Donation submission failed.');
-		} finally {
-			isSubmitting = false;
-		}
+	function triggerAlert(type: 'success' | 'error', msg: string) {
+		alertType = type;
+		alertMessage = msg;
+		alertVisible = true;
+		setTimeout(() => (alertVisible = false), 5000);
 	}
+
+	const handleDonateSubmit: SubmitFunction = () => {
+		isSubmitting = true;
+		return async ({ result }) => {
+			isSubmitting = false;
+			if (result.type === 'success') {
+				triggerAlert('success', result.data?.message);
+				donorName = donorPhone = donorEmail = msg = '';
+				amount = '';
+				cause = 'General Support';
+			} else if (result.type === 'failure') {
+				triggerAlert('error', result.data?.message);
+			} else {
+				triggerAlert('error', 'Could not reach the server. Please try again.');
+			}
+		};
+	};
 </script>
 
-<Alert visible={alertVisible} type={alertType} message={alertMessage} onClose={() => alertVisible = false} />
+<Seo title="Donate" description={hero.subtitle} />
 
+<Alert
+	visible={alertVisible}
+	type={alertType}
+	message={alertMessage}
+	onClose={() => (alertVisible = false)}
+/>
 
 <div class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900">
 	<section
@@ -87,7 +88,7 @@
 		<div class="mx-auto grid max-w-7xl items-start gap-16 lg:grid-cols-2">
 			<div>
 				<Reveal>
-					<h2 class="mb-12 text-3xl font-bold text-slate-900">Donate in 4 Easy Steps</h2>
+					<h2 class="mb-12 text-3xl font-bold text-slate-900">Pledge in 4 Easy Steps</h2>
 
 					<div class="relative space-y-10">
 						<div
@@ -122,14 +123,23 @@
 				<Reveal delay={0.2}>
 					<div class="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-2xl md:p-10">
 						<h3 class="mb-8 border-b border-slate-100 pb-4 text-xl font-bold text-slate-900">
-							Donation Information
+							Pledge Information
 						</h3>
 
-						<form class="space-y-6" on:submit|preventDefault={handleDonateSubmit}>
+						<form class="space-y-6" method="POST" use:enhance={handleDonateSubmit}>
+							<div class="hidden" aria-hidden="true">
+								<label
+									>Leave this empty <input
+										type="text"
+										name="website"
+										tabindex="-1"
+										autocomplete="off"
+									/></label
+								>
+							</div>
 							<div class="grid gap-6 md:grid-cols-2">
 								<div class="space-y-2">
-									<label for="name" class="ml-1 text-sm font-bold text-slate-700">First Name*</label
-									>
+									<label for="name" class="ml-1 text-sm font-bold text-slate-700">Name*</label>
 									<input
 										type="text"
 										id="name"
@@ -168,20 +178,21 @@
 								</div>
 								<div class="space-y-2">
 									<label for="amount" class="ml-1 text-sm font-bold text-slate-700"
-										>Donation Amount*</label
+										>Pledge Amount (USD)*</label
 									>
 									<div class="relative">
-										<span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">$</span>
+										<span class="absolute top-1/2 left-4 -translate-y-1/2 text-slate-500">$</span>
 										<input
 											type="number"
 											id="amount"
 											name="amount"
 											bind:value={amount}
 											required
-											min="0"
+											min="1"
 											step="0.01"
 											placeholder="0.00"
-											class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-3 transition-all focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"										/>
+											class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pr-4 pl-10 transition-all focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
+										/>
 									</div>
 								</div>
 							</div>
@@ -221,7 +232,7 @@
 								disabled={isSubmitting}
 								class="w-full rounded-xl bg-[#4ADE80] py-4 font-bold text-slate-900 shadow-lg shadow-green-900/10 transition-all hover:scale-[1.02] hover:bg-[#22c55e] disabled:opacity-60"
 							>
-								{isSubmitting ? 'Processing...' : 'Submit Donation'}
+								{isSubmitting ? 'Sending...' : 'Send Pledge'}
 							</button>
 						</form>
 					</div>
