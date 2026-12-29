@@ -80,7 +80,9 @@ Finally, you will present your findings in a final pitch. You will utilize the P
 
 To fulfill your technical requirement, you can use Python to analyze data you have collected from your community. The sandbox below contains a template script that takes raw survey data and automates the process of finding the most critical community need.
 
-Modify the `survey_data` to reflect the actual problem you are trying to solve for your capstone project. *Note: There is a deliberate bug in the variable naming in the function. Practice your debugging skills, fix the defect, and run your analysis!*
+Modify the `survey_data` to reflect the actual problem you are trying to solve for your capstone project.
+
+**Debugging challenge:** In one entry, change the key `'issue'` to `'isue'` and run the code again. Which new line appears in the results, and why? Find the part of the function that handles missing data, then fix your entry.
 
 <PyodideRunner initialCode={pythonCode} />
 

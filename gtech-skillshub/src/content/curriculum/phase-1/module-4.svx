@@ -37,7 +37,7 @@ While the internet offers boundless opportunities, protecting your digital ident
 Effective security does not have to be expensive. You can dramatically reduce your risks by implementing basic, budget-friendly security measures:
 *   **Strong Passwords:** Require 12-character passwords with symbols, and avoid informal password sharing.
 *   **Affordable Tools:** Utilize free or low-cost solutions like Bitwarden for secure password management and VeraCrypt or BitLocker for file encryption.
-*   **Verification:** Always look for a small padlock icon (SSL/HTTPS) next to a website's URL to ensure your data is encrypted, and learn to spot suspicious email attachments.
+*   **Verification:** Check the website address carefully, letter by letter, before you type a password. A padlock icon (HTTPS) only means your connection is encrypted. It does **not** prove the website is honest, because scam sites can have a padlock too. Learn to spot suspicious links and email attachments.
 
 ### Digital Responsibility and Data Governance
 

@@ -16,7 +16,7 @@ requiresPython: false
 
 ## Introduction
 
-In the Democratic Republic of the Congo (DRC), one out of every five children does not live to see their fifth birthday. When the American Refugee Committee (ARC) wanted to address this tragedy, they didn't just build a standard medical facility from afar. Instead, they partnered with design firm IDEO.org, traveled to the DRC, and immersed themselves in the community. By designing a holistic approach *with* the people themselves, they created Asili—a sustainable social enterprise that provides agricultural services, clean water, and a health clinic all in one ecosystem.
+In the Democratic Republic of the Congo (DRC), the American Refugee Committee (now called Alight) wanted to help families stay healthy. They did not design a clinic from far away. Instead, they partnered with the design firm IDEO.org, spent time in the community, and listened. By designing *with* the people themselves, they created Asili: a social enterprise that brings agricultural services, clean water, and a health clinic together in one place.
 
 Welcome to Phase 2, Module 7. In our previous modules, we explored how to frame problems and conduct root-cause analysis. Today, we focus on **Human-Centered Design (HCD)**. You will learn how to apply empathy, active listening, and observation to design solutions that are embraced by the community because they respond to real human needs.
 
@@ -74,3 +74,9 @@ To move from analysis to action, you must practice stepping into someone else's 
   "Always use 'one-to-one mapping'—focusing on only one persona per empathy map to avoid muddying insights.",
   "The community members are the true experts; engage them through Community-Driven Discovery."
 ]} />
+
+---
+**References:**
+*   IDEO. (2011). *Human-Centered Design Toolkit*.
+*   IDEO.org. (2015). *The Field Guide to Human-Centered Design*.
+*   Ideos Institute. (n.d.). *Empathy mapping*.

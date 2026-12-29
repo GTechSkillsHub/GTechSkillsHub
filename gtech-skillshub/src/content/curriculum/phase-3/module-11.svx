@@ -74,7 +74,7 @@ In technology development, **debugging** is the process of finding and resolving
 
 It is time to automate a business process. The sandbox below simulates a small enterprise managing its inventory using a List of Dictionaries (which looks exactly like JSON data). Read the code to see how a **Function** automates the process of checking for low stock.
 
-Run the code. Then, try adding a new product to the `inventory` list, or change the `limit` inside the function to see how the automation adapts.
+Run the code. Then, try adding a new product to the `inventory` list, or change the `5` in the last line to a different number. That number is passed into the function as `limit`, so watch how the warnings change.
 
 <PyodideRunner initialCode={pythonCode} />
 

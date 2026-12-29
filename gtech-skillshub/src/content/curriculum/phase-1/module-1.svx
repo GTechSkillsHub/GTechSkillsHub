@@ -17,9 +17,9 @@ requiresPython: false
 
 ### Your Growth Journey
 
-In 2016, autonomous drones carrying life-saving medical supplies were crashing into the trees and fields of Rwanda. When Zipline first launched its delivery operations, they faced devastating flight failures with their first generation of aircraft. It was a scrappy start that could have easily ended the company. But instead of giving up, they used those early crashes as vital feedback to continuously improve their hardware and technology. By 2023, they were conducting over 100,000 successful flights across the nation.
+In October 2016, Rwanda launched the world's first national drone delivery service with a company called Zipline. It began with one clear job: flying blood to 21 transfusion clinics in the western half of the country. There was no example to copy, so the team had to learn by doing. Ten years later, Zipline reports more than 3 million deliveries worldwide.
 
-Their secret wasn't just good engineering; it was a growth mindset. Welcome to Phase 1, Module 1 of the GTech SkillsHub curriculum. Today, we are going to focus on translating your natural resilience into structured self-awareness so you can overcome your own early "crashes."
+Nobody starts as an expert. People and teams improve by trying, learning from what goes wrong, and trying again. That is a growth mindset. Welcome to Phase 1, Module 1 of the GTech SkillsHub curriculum. Today, you will turn your natural resilience into structured self-awareness, so you can keep going when something does not work the first time.
 
 ## Core Concept
 
@@ -72,5 +72,6 @@ Reflective thinking helps turn everyday challenges into valuable lessons. Use th
 ---
 **References:**
 *   Dweck, C. (2016). *Mindset: The new psychology of success*. Ballantine Books.
-*   FutureList, The. (n.d.). *Q&A with Zipline: Revolutionising Logistics in Rwanda*.
+*   DroneXL. (2026). *Zipline: 10 years in Rwanda*.
+*   Gavi. (2016). *Rwanda launches world's first national drone delivery service powered by Zipline*.
 *   Mascio, J. (2025). *5 Lessons from 'Atomic Habits' Teachers Should Utilize in the Classroom*. Teach Better.

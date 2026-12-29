@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Play, Loader2, Code2, Terminal } from 'lucide-svelte';
+	import { Play, Loader2, Code2, Terminal, RotateCcw } from 'lucide-svelte';
 
 	export let initialCode: string = "print('Hello, GTech SkillsHub!')";
 
@@ -10,13 +10,16 @@
 	let isRunning = false;
 
 	let pyodide: any = null;
+	const pyodideWindow = () =>
+		window as unknown as { loadPyodide?: (options: object) => Promise<any> };
 
-	onMount(async () => {
+	onMount(() => {
 		const checkPyodide = setInterval(async () => {
-			if (window.loadPyodide) {
+			const { loadPyodide } = pyodideWindow();
+			if (loadPyodide) {
 				clearInterval(checkPyodide);
 				try {
-					pyodide = await window.loadPyodide({
+					pyodide = await loadPyodide({
 						indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'
 					});
 
@@ -41,14 +44,19 @@ builtins.input = custom_input
 
 					isLoading = false;
 				} catch (err) {
-					console.error("Pyodide failed to load:", err);
-					output = "Error loading Python environment. Please check your connection.";
+					console.error('Pyodide failed to load:', err);
+					output = 'Error loading Python environment. Please check your connection.';
 				}
 			}
 		}, 100);
 
 		return () => clearInterval(checkPyodide);
 	});
+
+	function resetCode() {
+		code = initialCode;
+		output = '';
+	}
 
 	async function runCode() {
 		if (!pyodide || isRunning) return;
@@ -66,52 +74,64 @@ builtins.input = custom_input
 	}
 </script>
 
-<!-- The rest of your HTML (svelte:head, editor, and terminal) remains exactly the same below this... -->
 <svelte:head>
 	<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
 </svelte:head>
 
-<div class="my-8 overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-900 shadow-xl font-sans">
-
+<div
+	class="my-8 overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-900 font-sans shadow-xl"
+>
 	<div class="flex items-center justify-between border-b border-slate-700 bg-slate-800 px-6 py-4">
-		<div class="flex items-center gap-2 text-slate-300 font-bold">
+		<div class="flex items-center gap-2 font-bold text-slate-300">
 			<Code2 size={20} class="text-blue-400" />
 			<span>Python Sandbox</span>
 		</div>
 
-		<button
-			on:click={runCode}
-			disabled={isLoading || isRunning}
-			class="flex items-center gap-2 rounded-full bg-[#4ADE80] px-5 py-2 font-bold text-slate-900 transition-all hover:bg-[#22c55e] hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
-		>
-			{#if isLoading}
-				<Loader2 size={18} class="animate-spin" />
-				Loading Engine...
-			{:else if isRunning}
-				<Loader2 size={18} class="animate-spin" />
-				Running...
-			{:else}
-				<Play size={18} fill="currentColor" />
-				Run Code
-			{/if}
-		</button>
+		<div class="flex items-center gap-2">
+			<button
+				on:click={resetCode}
+				disabled={isRunning}
+				class="flex items-center gap-2 rounded-full border border-slate-600 px-4 py-2 font-bold text-slate-300 transition-colors hover:bg-slate-700 disabled:opacity-50"
+			>
+				<RotateCcw size={16} /> Reset
+			</button>
+			<button
+				on:click={runCode}
+				disabled={isLoading || isRunning}
+				class="flex items-center gap-2 rounded-full bg-[#4ADE80] px-5 py-2 font-bold text-slate-900 transition-all hover:scale-105 hover:bg-[#22c55e] disabled:opacity-50 disabled:hover:scale-100"
+			>
+				{#if isLoading}
+					<Loader2 size={18} class="animate-spin" />
+					Loading Engine...
+				{:else if isRunning}
+					<Loader2 size={18} class="animate-spin" />
+					Running...
+				{:else}
+					<Play size={18} fill="currentColor" />
+					Run Code
+				{/if}
+			</button>
+		</div>
 	</div>
 
 	<div class="relative p-2">
 		<textarea
 			bind:value={code}
 			spellcheck="false"
-			class="h-48 w-full resize-y rounded-xl bg-slate-900 p-4 font-mono text-sm leading-relaxed text-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+			class="h-48 w-full resize-y rounded-xl bg-slate-900 p-4 font-mono text-sm leading-relaxed text-blue-300 focus:ring-2 focus:ring-blue-500/50 focus:outline-none"
+			aria-label="Python code"
 			placeholder="Write your Python code here..."
 		></textarea>
 	</div>
 
 	<div class="border-t border-slate-800 bg-black p-6">
-		<div class="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-slate-500 uppercase">
+		<div
+			class="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-slate-500 uppercase"
+		>
 			<Terminal size={14} />
 			Terminal Output
 		</div>
-		<div class="min-h-[5rem] font-mono text-sm leading-relaxed text-slate-300 whitespace-pre-wrap">
+		<div class="min-h-[5rem] font-mono text-sm leading-relaxed whitespace-pre-wrap text-slate-300">
 			{#if output}
 				{output}
 			{:else}

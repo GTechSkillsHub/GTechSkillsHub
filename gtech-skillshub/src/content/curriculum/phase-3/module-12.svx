@@ -44,7 +44,7 @@ This dynamic is further complicated by the rise of remote and hybrid work. Virtu
 
 To overcome language barriers and cultural friction, professionals must rely on **active listening**. Research identifies active listening as a practical, real-time feedback mechanism that allows you to detect and correct misunderstandings that stem from differing cultural frames of reference.
 
-When your professional communication involves giving feedback or holding peers accountable, you must actively protect the psychological safety of the team. A proven method for this is the **5:1 Feedback Ratio** pioneered by Dr. John Gottman. For every one piece of negative or constructive feedback you give a colleague, you should aim to provide five pieces of positive praise over time. This builds a reservoir of goodwill, ensuring that when you do need to correct a mistake, your colleague is receptive rather than defensive.
+When your professional communication involves giving feedback or holding peers accountable, you must actively protect the psychological safety of the team. A helpful guide is the **5:1 Feedback Ratio**. It comes from Dr. John Gottman's research on married couples, where strong relationships had about five positive interactions for every negative one. Many workplaces have borrowed the idea. Treat it as a rule of thumb, not an exact formula: give honest, specific praise often, so that when you need to correct a mistake, your colleague already knows you value their work.
 
 ## Interactive Practice
 
@@ -69,13 +69,14 @@ Take a few minutes to apply today’s concepts to your own working relationships
   "Low-context communication is direct and explicit; high-context communication relies heavily on relationships and non-verbal cues.",
   "Virtual and hybrid workplaces flatten hierarchies, requiring deliberate emotional intelligence and trust-building strategies.",
   "Active listening acts as a real-time feedback mechanism to detect cultural misunderstandings and build trust.",
-  "Applying the 5:1 Positive to Negative feedback ratio ensures constructive criticism is received well."
+  "Giving honest praise often (the 5:1 rule of thumb) makes it easier for people to accept constructive criticism."
 ]} />
 
 ---
 **References:**
 *   Caligiuri, P. (2012). *Cultural agility: Building a pipeline of successful global professionals*. Jossey-Bass.
 *   Engelking, M. (2007). *Cultural Concepts in Brief: High and Low Context Communication*. Success in Academia.
+*   Gallup. (n.d.). *The Big Impact of Small Interactions*.
 *   International Journal of Recent Research in Commerce Economics and Management. (2025). *The Role of Cross-Cultural Communication in Workplace Leadership Effectiveness*. Paper Publications.
 *   Itzchakov, G., & Weinstein, N. (2022). How and when does listening influence people’s feelings of belonging? *Personality and Social Psychology Bulletin*.
 *   Kusumawardhani, R., & Fahmi, M. (2023). Psychological safety and communication in Indonesian hybrid workplaces. *Jurnal Psikologi Sosial*.
