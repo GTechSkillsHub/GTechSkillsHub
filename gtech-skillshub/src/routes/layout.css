@@ -3,7 +3,10 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
-
+/* Tailwind 4 reads the theme from CSS, not tailwind.config.js */
+@theme {
+	--font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+}
 
 :root {
 	/* 2. Define the Careons Color Palette */

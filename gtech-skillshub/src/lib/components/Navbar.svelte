@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { siteData } from '$lib/data';
 	import { Menu, X } from 'lucide-svelte';
 
@@ -53,6 +52,8 @@
 
 			<button
 				class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 lg:hidden"
+				aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
+				aria-expanded={isMobileOpen}
 				on:click={() => (isMobileOpen = !isMobileOpen)}
 			>
 				{#if isMobileOpen}
@@ -82,10 +83,8 @@
 			class="text-2xl font-bold text-white"
 			on:click={() => (isMobileOpen = false)}>Opportunities</a
 		>
-		<a
-		href="/learn"
-			class="hover:text-[#4ADE80] transition-colors font-bold"
-			on:click={() => (isMobileOpen = false)}>Learn</a
+		<a href="/learn" class="text-2xl font-bold text-white" on:click={() => (isMobileOpen = false)}
+			>Learn</a
 		>
 
 		<a href="/contact" class="text-2xl font-bold text-white" on:click={() => (isMobileOpen = false)}
@@ -111,6 +110,7 @@
 
 		<button
 			class="absolute top-8 right-8 text-white/50 hover:text-white"
+			aria-label="Close menu"
 			on:click={() => (isMobileOpen = false)}
 		>
 			<X size={32} />

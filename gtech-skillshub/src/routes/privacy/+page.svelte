@@ -1,9 +1,12 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { siteData } from '$lib/data';
 
 	const { privacy } = siteData.legal;
 </script>
+
+<Seo title={privacy.title} description={privacy.subtitle} />
 
 <div class="min-h-screen bg-slate-50 font-sans text-slate-900">
 	<section

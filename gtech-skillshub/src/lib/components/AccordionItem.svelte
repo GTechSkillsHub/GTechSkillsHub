@@ -9,6 +9,7 @@
 <div class="border-b border-slate-100 last:border-0">
 	<button
 		class="group flex w-full items-center justify-between py-6 text-left"
+		aria-expanded={isOpen}
 		on:click={() => (isOpen = !isOpen)}
 	>
 		<span class="text-xl font-bold text-slate-900 transition-colors group-hover:text-blue-600">
