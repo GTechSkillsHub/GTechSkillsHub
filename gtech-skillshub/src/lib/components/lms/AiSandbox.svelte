@@ -3,7 +3,7 @@
 	import { Bot, Send, Sparkles, Loader2 } from 'lucide-svelte';
 
 	// The instructions passed from the MDsveX file to guide the AI's persona
-	export let systemPrompt: string = "You are a helpful tutor.";
+	export let systemPrompt: string = 'You are a helpful tutor.';
 
 	// Define the shape of our chat messages
 	type Message = {
@@ -13,7 +13,11 @@
 
 	// Start with a welcoming message from the AI
 	let messages: Message[] = [
-		{ role: 'assistant', content: 'Hello! I am your AI learning assistant. How can I help you apply this module today?' }
+		{
+			role: 'assistant',
+			content:
+				'The AI tutor is coming soon. Until then, try this activity in your notebook or with a mentor.'
+		}
 	];
 
 	let inputValue = '';
@@ -40,7 +44,8 @@
 
 		// 2. MOCK THE BACKEND DELAY (Simulating an API call)
 		setTimeout(() => {
-			const mockResponse = "This is a simulated response. Once the backend is connected, I will use your system prompt: '" + systemPrompt.substring(0, 50) + "...' to give you a real answer!";
+			const mockResponse =
+				"The AI tutor isn't connected yet, so I can't answer. For now, work through this activity in your notebook or with a mentor.";
 
 			messages = [...messages, { role: 'assistant', content: mockResponse }];
 			isTyping = false;
@@ -57,8 +62,9 @@
 	}
 </script>
 
-<div class="my-8 flex h-[500px] flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl font-sans text-slate-900">
-
+<div
+	class="my-8 flex h-[500px] flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white font-sans text-slate-900 shadow-xl"
+>
 	<!-- Header -->
 	<div class="flex items-center gap-3 bg-slate-900 px-6 py-4 text-white">
 		<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-md">
@@ -66,25 +72,25 @@
 		</div>
 		<div>
 			<h3 class="font-bold tracking-wide">AI Sandbox</h3>
-
 		</div>
 	</div>
 
 	<!-- Chat History Area -->
-	<div
-		bind:this={chatContainer}
-		class="flex-grow overflow-y-auto bg-slate-50 p-6 scroll-smooth"
-	>
+	<div bind:this={chatContainer} class="flex-grow overflow-y-auto scroll-smooth bg-slate-50 p-6">
 		<div class="flex flex-col gap-4">
 			{#each messages as msg}
 				{#if msg.role === 'user'}
 					<!-- User Bubble -->
-					<div class="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-blue-600 px-5 py-3 text-white shadow-sm md:max-w-[75%]">
+					<div
+						class="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-blue-600 px-5 py-3 text-white shadow-sm md:max-w-[75%]"
+					>
 						<p class="leading-relaxed">{msg.content}</p>
 					</div>
 				{:else}
 					<!-- Assistant Bubble -->
-					<div class="mr-auto max-w-[85%] rounded-2xl rounded-tl-sm border border-slate-100 bg-white px-5 py-3 text-slate-700 shadow-sm md:max-w-[75%]">
+					<div
+						class="mr-auto max-w-[85%] rounded-2xl rounded-tl-sm border border-slate-100 bg-white px-5 py-3 text-slate-700 shadow-sm md:max-w-[75%]"
+					>
 						<p class="leading-relaxed">{msg.content}</p>
 					</div>
 				{/if}
@@ -92,7 +98,9 @@
 
 			<!-- Typing Indicator -->
 			{#if isTyping}
-				<div class="mr-auto flex max-w-[85%] items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-100 bg-white px-5 py-4 text-slate-400 shadow-sm">
+				<div
+					class="mr-auto flex max-w-[85%] items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-100 bg-white px-5 py-4 text-slate-400 shadow-sm"
+				>
 					<Loader2 size={16} class="animate-spin" />
 					<span class="text-sm font-medium italic">Tutor is thinking...</span>
 				</div>
@@ -102,7 +110,9 @@
 
 	<!-- Input Area -->
 	<div class="border-t border-slate-100 bg-white p-4">
-		<div class="flex items-end gap-3 rounded-2xl bg-slate-100 p-2 focus-within:ring-2 focus-within:ring-blue-500/50">
+		<div
+			class="flex items-end gap-3 rounded-2xl bg-slate-100 p-2 focus-within:ring-2 focus-within:ring-blue-500/50"
+		>
 			<textarea
 				bind:value={inputValue}
 				on:keydown={handleKeydown}
@@ -112,6 +122,7 @@
 			></textarea>
 
 			<button
+				aria-label="Send message"
 				on:click={sendMessage}
 				disabled={!inputValue.trim() || isTyping}
 				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#4ADE80] text-slate-900 transition-all hover:scale-105 hover:bg-[#22c55e] disabled:pointer-events-none disabled:opacity-50"
