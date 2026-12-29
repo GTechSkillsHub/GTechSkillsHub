@@ -1,17 +1,21 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import Photo from '$lib/components/Photo.svelte';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import AccordionItem from '$lib/components/AccordionItem.svelte';
 	import { siteData } from '$lib/data';
-	import { Play, Rocket, Users, ArrowRight } from 'lucide-svelte';
+	import { Rocket, Users, ArrowRight } from 'lucide-svelte';
 
 	// Receive the live database data from +page.server.ts
 	export let data;
-	$: ({ programs } = data);
+	$: ({ programs, opportunities } = data);
 
 	// Destructure correctly based on data.ts
 	const { hero, about, supporters, impact } = siteData.home;
 </script>
+
+<Seo title="" />
 
 <div class="overflow-x-hidden font-sans text-slate-900">
 	<section class="relative flex h-screen min-h-[600px] items-center">
@@ -39,17 +43,17 @@
 
 					<div class="flex flex-wrap items-center gap-4">
 						<a
-							href="/donate"
+							href="/apply"
 							class="inline-flex items-center justify-center rounded-full bg-[#4ADE80] px-8 py-4 text-lg font-bold text-slate-900 shadow-lg shadow-green-900/20 transition-all hover:scale-105 hover:bg-[#22c55e]"
 						>
 							{hero.buttons.primary}
 						</a>
-						<button
+						<a
+							href="/about"
 							class="inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-lg font-bold text-slate-900 transition-all hover:bg-slate-100"
 						>
-							<Play size={20} fill="currentColor" />
 							{hero.buttons.secondary}
-						</button>
+						</a>
 					</div>
 				</div>
 			</Reveal>
@@ -76,10 +80,10 @@
 			</div>
 			<Reveal delay={0.2}>
 				<div class="relative">
-					<div class="aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-100 shadow-2xl">
-						<div class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-400">
-							[Image: {about.image}]
-						</div>
+					<div
+						class="relative aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-100 shadow-2xl"
+					>
+						<Photo src={about.image} alt="GTech SkillsHub students" />
 					</div>
 				</div>
 			</Reveal>
@@ -162,15 +166,11 @@
 				{#each programs.slice(0, 3) as program, i}
 					<Reveal delay={i * 0.1}>
 						<a
-							href="/programs"
+							href="/programs/{program.id}"
 							class="group relative flex h-full flex-col rounded-[2rem] border border-slate-100 bg-white p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-100/50"
 						>
 							<div class="relative mb-6 h-48 overflow-hidden rounded-2xl bg-slate-100">
-								<div
-									class="absolute inset-0 flex items-center justify-center text-sm font-medium text-slate-400"
-								>
-									[Image: {program.image_url}]
-								</div>
+								<Photo src={program.image_url} />
 							</div>
 							<div class="mb-4 flex items-center justify-between">
 								<span
@@ -247,17 +247,13 @@
 			</Reveal>
 
 			<div class="grid gap-8 md:grid-cols-3">
-				{#each siteData.opportunities.slice(0, 3) as opp, i}
+				{#each opportunities as opp, i}
 					<Reveal delay={i * 0.1}>
 						<a href="/opportunities/{opp.id}" class="group block flex h-full flex-col">
 							<div
 								class="relative mb-6 aspect-[16/10] overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-sm"
 							>
-								<div
-									class="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-400"
-								>
-									[Image: {opp.image}]
-								</div>
+								<Photo src={opp.image_url} />
 								<div
 									class="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-widest text-blue-600 uppercase shadow-sm backdrop-blur"
 								>
@@ -303,7 +299,6 @@
 					<p class="mb-8 max-w-md text-lg leading-relaxed text-slate-600">
 						{siteData.home.testimonials.subtitle}
 					</p>
-					<Button href="/impact" variant="outline">Read All Stories</Button>
 				</div>
 			</Reveal>
 

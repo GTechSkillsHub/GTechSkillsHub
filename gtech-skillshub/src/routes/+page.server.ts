@@ -1,3 +1,4 @@
+import { isClosed } from '$lib/opportunities';
 import { supabase } from '$lib/supabaseClient';
 import type { PageServerLoad } from './$types';
 
@@ -15,16 +16,26 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
         .select('*')
         .limit(3);
 
-    if (progErr || blogErr) {
-        console.error('Error fetching home data:', progErr || blogErr);
-    }
+    // 3. Fetch recent opportunities and show the first 3 that are still open
+    const { data: recent, error: oppErr } = await supabase
+        .from('opportunities')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(30);
 
-    setHeaders({
-        'cache-control': 'public, max-age=3600, s-maxage=3600'
-    });
+    const failure = progErr || blogErr || oppErr;
+    if (failure) {
+        console.error('Error fetching home data:', failure);
+    } else {
+        // Only cache complete pages, so a brief outage is not served for an hour
+        setHeaders({
+            'cache-control': 'public, max-age=3600, s-maxage=3600'
+        });
+    }
 
     return {
         programs: programs || [],
-        blogs: blogs || []
+        blogs: blogs || [],
+        opportunities: (recent || []).filter((o) => !isClosed(o.deadline)).slice(0, 3)
     };
 };

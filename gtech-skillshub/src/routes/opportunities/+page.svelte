@@ -1,25 +1,28 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import Photo from '$lib/components/Photo.svelte';
+	import { isClosed } from '$lib/opportunities';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import { siteData } from '$lib/data';
 	import { ArrowRight, Calendar, Tag } from 'lucide-svelte';
 
 	// Receive the live database data from +page.server.ts
 	export let data;
-	$: ({ opportunities } = data);
+	// Open opportunities first; closed ones stay listed for reference.
+	$: opportunities = [...data.opportunities].sort(
+		(a, b) => Number(isClosed(a.deadline)) - Number(isClosed(b.deadline))
+	);
 
 	// Keep the static hero text and steps from siteData for now
 	const { hero, howItWorks } = siteData.opportunitiesPage;
 </script>
 
+<Seo title="Opportunities" description={hero.subtitle} />
+
 <div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
 	<section
 		class="relative overflow-hidden rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12"
 	>
-		<div class="absolute inset-0 bg-slate-800 opacity-20">
-			<div class="flex h-full w-full items-center justify-center text-2xl font-bold text-slate-500">
-				[Image: {hero.image}]
-			</div>
-		</div>
 		<div
 			class="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/80 to-transparent"
 		></div>
@@ -62,7 +65,7 @@
 			<Reveal>
 				<div class="mb-12">
 					<h2 class="text-3xl font-bold text-slate-900">Latest Openings</h2>
-					<p class="text-slate-600">Browse categories below.</p>
+					<p class="text-slate-600">Closed opportunities are listed last.</p>
 				</div>
 			</Reveal>
 
@@ -73,11 +76,7 @@
 							class="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl"
 						>
 							<div class="relative h-56 overflow-hidden bg-slate-200">
-								<div
-									class="absolute inset-0 flex items-center justify-center font-bold text-slate-400"
-								>
-									[Image: {opp.image_url}]
-								</div>
+								<Photo src={opp.image_url} />
 								<div
 									class="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-widest text-blue-600 uppercase shadow-sm backdrop-blur"
 								>
@@ -103,7 +102,9 @@
 								<div class="mb-6 flex items-center justify-between text-sm">
 									<div class="flex items-center gap-2 text-slate-500">
 										<Calendar size={16} />
-										<span class="font-bold text-slate-700">{opp.deadline}</span>
+										<span class="font-bold text-slate-700"
+											>{opp.deadline}{isClosed(opp.deadline) ? ' (closed)' : ''}</span
+										>
 									</div>
 									<div class="flex items-center gap-2 text-slate-500">
 										<Tag size={16} />

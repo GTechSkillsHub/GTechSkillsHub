@@ -1,6 +1,7 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import Photo from '$lib/components/Photo.svelte';
 	import Reveal from '$lib/components/Reveal.svelte';
-	import Button from '$lib/components/Button.svelte';
 	import { siteData } from '$lib/data';
 	import { Users } from 'lucide-svelte';
 
@@ -11,6 +12,8 @@
 	// Keep the static hero, mission, and vision text from siteData
 	const { hero, mission, vision } = siteData.aboutPage;
 </script>
+
+<Seo title="About Us" description={hero.subtitle} />
 
 <div class="overflow-x-hidden font-sans text-slate-900">
 	<section class="rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12">
@@ -29,22 +32,9 @@
 				</p>
 			</Reveal>
 
-			<div class="mb-16 grid grid-cols-2 gap-8 border-t border-white/10 pt-12 md:grid-cols-4">
-				{#each hero.stats as stat, i}
-					<Reveal delay={i * 0.1}>
-						<div>
-							<h3 class="mb-2 text-4xl font-extrabold text-white">{stat.value}</h3>
-							<p class="text-sm font-bold tracking-widest text-slate-500 uppercase">{stat.label}</p>
-						</div>
-					</Reveal>
-				{/each}
-			</div>
-
 			<Reveal delay={0.4}>
 				<div class="relative aspect-[21/9] w-full overflow-hidden rounded-[2.5rem] bg-slate-800">
-					<div class="absolute inset-0 flex items-center justify-center text-slate-600">
-						[Image: {hero.image}]
-					</div>
+					<Photo src="/hero-image.jpg" alt="A GTech SkillsHub outreach session" />
 				</div>
 			</Reveal>
 		</div>
@@ -65,10 +55,8 @@
 			</Reveal>
 
 			<Reveal delay={0.2}>
-				<div class="aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-100 shadow-2xl">
-					<div class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-400">
-						[Image: {mission.image}]
-					</div>
+				<div class="relative aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-100 shadow-2xl">
+					<Photo src={mission.image} />
 				</div>
 			</Reveal>
 		</div>
@@ -78,11 +66,9 @@
 		<div class="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
 			<Reveal delay={0.2}>
 				<div
-					class="order-2 aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-200 shadow-2xl md:order-1"
+					class="relative order-2 aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-200 shadow-2xl md:order-1"
 				>
-					<div class="flex h-full w-full items-center justify-center bg-slate-300 text-slate-400">
-						[Image: {vision.image}]
-					</div>
+					<Photo src={vision.image} />
 				</div>
 			</Reveal>
 
@@ -132,7 +118,7 @@
 								<div
 									class="absolute inset-0 flex items-center justify-center bg-slate-300 font-medium text-slate-500"
 								>
-									[Photo: {member.name}]
+									{member.name}
 								</div>
 							{/if}
 

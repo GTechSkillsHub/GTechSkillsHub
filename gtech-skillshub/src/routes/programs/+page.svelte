@@ -1,15 +1,10 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import Photo from '$lib/components/Photo.svelte';
 	import Reveal from '$lib/components/Reveal.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { siteData } from '$lib/data';
-	import {
-		ArrowRight,
-		CheckCircle2,
-		Laptop,
-		Code,
-		Rocket,
-		Lightbulb
-	} from 'lucide-svelte';
+	import { ArrowRight, CheckCircle2, Laptop, Code, Rocket, Lightbulb } from 'lucide-svelte';
 
 	// Receive the live database data from +page.server.ts
 	export let data;
@@ -26,6 +21,8 @@
 		'emerging-tech': Lightbulb
 	};
 </script>
+
+<Seo title="Programs" description={hero.subtitle} />
 
 <div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
 	<section
@@ -62,11 +59,7 @@
 						<div
 							class="relative aspect-video w-full shrink-0 overflow-hidden rounded-3xl bg-slate-100 lg:aspect-[4/3] lg:w-[40%]"
 						>
-							<div
-								class="absolute inset-0 flex items-center justify-center bg-slate-200 text-slate-400 transition-transform duration-700 group-hover:scale-105"
-							>
-								[Image: {program.image_url}]
-							</div>
+							<Photo src={program.image_url} />
 							<div
 								class="absolute top-4 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-600 shadow-md"
 							>
