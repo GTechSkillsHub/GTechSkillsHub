@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import Button from '$lib/components/Button.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 
 	$: missing = $page.status === 404;
@@ -8,17 +7,17 @@
 
 <Seo title={missing ? 'Page not found' : 'Something went wrong'} />
 
-<div class="flex min-h-[80vh] items-center justify-center bg-slate-50 px-6 pt-32 pb-24">
-	<div class="text-center">
-		<p class="mb-4 text-sm font-bold tracking-widest text-blue-600 uppercase">
-			Error {$page.status}
-		</p>
-		<h1 class="mb-4 text-4xl font-bold text-slate-900">
-			{missing ? 'We could not find that page' : 'Something went wrong'}
-		</h1>
-		<p class="mb-8 text-lg text-slate-600">
-			{missing ? 'It may have moved or closed.' : $page.error?.message}
-		</p>
-		<Button href="/">Back to Home</Button>
+<section class="wrap enter flex min-h-[80vh] flex-col justify-center pt-32 pb-24">
+	<h1 class="title max-w-4xl">
+		{missing ? 'We cannot find that page' : 'Something went wrong'}
+	</h1>
+	<p class="mt-5 max-w-xl text-xl leading-relaxed text-slate-700">
+		{missing ? 'It may have moved or closed. Try one of these instead.' : $page.error?.message}
+	</p>
+	<div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 text-lg">
+		<a href="/" class="btn">Go to the home page</a>
+		<a href="/programs" class="link">Programs</a>
+		<a href="/learn" class="link">Lessons</a>
+		<a href="/opportunities" class="link">Opportunities</a>
 	</div>
-</div>
+</section>

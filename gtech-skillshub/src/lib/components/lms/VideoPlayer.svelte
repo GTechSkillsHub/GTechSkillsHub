@@ -15,7 +15,7 @@
 
 <!-- Hidden when the lesson video has not been uploaded yet -->
 {#if !failed}
-	<div class="my-8 overflow-hidden rounded-[2rem] border border-slate-100 bg-slate-900 shadow-xl">
+	<div class="not-prose my-8 overflow-hidden rounded-xl bg-ink">
 		<!-- svelte-ignore a11y-media-has-caption -->
 		<video
 			bind:this={video}

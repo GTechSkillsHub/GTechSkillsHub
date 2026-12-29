@@ -10,11 +10,11 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
         .eq('is_published', true)
         .limit(4);
 
-    // 2. Fetch the 3 most recent blog posts
-    const { data: blogs, error: blogErr } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .limit(3);
+    // 2. Fetch the team, founders first
+    const { data: team, error: teamErr } = await supabase
+        .from('team_members')
+        .select('name, role, image_url')
+        .order('display_order', { ascending: true });
 
     // 3. Fetch recent opportunities and show the first 3 that are still open
     const { data: recent, error: oppErr } = await supabase
@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
         .order('created_at', { ascending: false })
         .limit(30);
 
-    const failure = progErr || blogErr || oppErr;
+    const failure = progErr || teamErr || oppErr;
     if (failure) {
         console.error('Error fetching home data:', failure);
     } else {
@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 
     return {
         programs: programs || [],
-        blogs: blogs || [],
+        team: team || [],
         opportunities: (recent || []).filter((o) => !isClosed(o.deadline)).slice(0, 3)
     };
 };

@@ -1,174 +1,147 @@
 <script lang="ts">
+	import { slide } from 'svelte/transition';
 	import Seo from '$lib/components/Seo.svelte';
-	import Photo from '$lib/components/Photo.svelte';
-	import Reveal from '$lib/components/Reveal.svelte';
 	import { siteData } from '$lib/data';
-	import { Users } from 'lucide-svelte';
+	import { cubicOut, ms, reveal } from '$lib/motion';
 
-	// Receive the live database data from +page.server.ts
 	export let data;
 	$: ({ team } = data);
-
-	// Keep the static hero, mission, and vision text from siteData
 	const { hero, mission, vision } = siteData.aboutPage;
+	const { visits, supporters } = siteData.home;
+
+	let openName: string | null = null;
 </script>
 
-<Seo title="About Us" description={hero.subtitle} />
+<Seo title="About" description={hero.subtitle} />
 
-<div class="overflow-x-hidden font-sans text-slate-900">
-	<section class="rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<span
-					class="mb-8 inline-block rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-bold tracking-widest text-[#4ADE80] uppercase"
-				>
-					About Us
-				</span>
-				<h1 class="mb-8 max-w-4xl text-5xl leading-tight font-bold md:text-7xl">
-					{hero.title}
-				</h1>
-				<p class="mb-16 max-w-2xl text-xl leading-relaxed text-slate-400">
-					{hero.subtitle}
-				</p>
-			</Reveal>
+<section class="wrap enter pt-36 pb-12 md:pt-48 md:pb-16">
+	<h1 class="title max-w-5xl">{hero.title}</h1>
+	<p class="mt-6 max-w-2xl text-xl leading-relaxed text-slate-700 md:text-2xl md:leading-relaxed">
+		{hero.subtitle}
+	</p>
+</section>
 
-			<Reveal delay={0.4}>
-				<div class="relative aspect-[21/9] w-full overflow-hidden rounded-[2.5rem] bg-slate-800">
-					<Photo src="/hero-image.jpg" alt="A GTech SkillsHub outreach session" />
-				</div>
-			</Reveal>
+<figure>
+	<div class="overflow-hidden">
+		<img
+			src="/home/school-visit-1200.webp"
+			srcset="/home/school-visit-700.webp 700w, /home/school-visit-1200.webp 1200w"
+			sizes="100vw"
+			width="1200"
+			height="1472"
+			alt={siteData.home.hero.photoAlt}
+			class="photo h-[52vh] min-h-80 w-full object-cover object-[50%_32%] md:h-[72vh]"
+		/>
+	</div>
+	<figcaption class="wrap py-3 text-slate-700">{siteData.home.hero.photoCaption}</figcaption>
+</figure>
+
+<section class="wrap grid gap-14 py-20 md:grid-cols-2 md:gap-20 md:py-28">
+	{#each [mission, vision] as part}
+		<div use:reveal>
+			<h2 class="heading">{part.title}</h2>
+			<p class="mt-5 max-w-lg text-xl leading-relaxed text-slate-700">{part.description}</p>
 		</div>
-	</section>
+	{/each}
+</section>
 
-	<section class="bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
-			<Reveal>
-				<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-					>Our Mission</span
-				>
-				<h2 class="mb-6 text-4xl leading-tight font-bold text-slate-900 md:text-5xl">
-					{mission.title}
-				</h2>
-				<p class="mb-8 text-lg leading-relaxed text-slate-600">
-					{mission.description}
-				</p>
-			</Reveal>
-
-			<Reveal delay={0.2}>
-				<div class="relative aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-100 shadow-2xl">
-					<Photo src={mission.image} />
-				</div>
-			</Reveal>
+<section class="on-dark bg-ink py-20 text-white md:py-28">
+	<div class="wrap grid gap-12 lg:grid-cols-[3fr_4fr] lg:items-center lg:gap-20">
+		<div>
+			<h2 class="heading">{visits.title}</h2>
+			<p class="mt-5 max-w-lg text-xl leading-relaxed text-slate-300">{visits.text}</p>
+			<a href="/contact" class="link mt-7 inline-flex text-lg">Ask us to visit your school</a>
 		</div>
-	</section>
+		<img
+			use:reveal
+			src="/home/laptop-776.webp"
+			width="776"
+			height="401"
+			alt={visits.laptopAlt}
+			loading="lazy"
+			class="w-full max-w-[776px] rounded-xl"
+		/>
+	</div>
+</section>
 
-	<section class="bg-slate-50 px-6 py-24 md:px-12">
-		<div class="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
-			<Reveal delay={0.2}>
-				<div
-					class="relative order-2 aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-200 shadow-2xl md:order-1"
-				>
-					<Photo src={vision.image} />
-				</div>
-			</Reveal>
+{#if team.length}
+	<section class="wrap py-20 md:py-28">
+		<h2 class="heading">Meet the team</h2>
+		<p class="mt-3 text-xl text-slate-700">Choose a person to read what they do.</p>
 
-			<div class="order-1 md:order-2">
-				<Reveal>
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-						>Our Vision</span
+		<ul class="mt-12 grid items-start gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+			{#each team as person (person.name)}
+				{@const open = openName === person.name}
+				<li>
+					<button
+						type="button"
+						aria-expanded={open}
+						on:click={() => (openName = open ? null : person.name)}
+						class="group block w-full cursor-pointer rounded-xl text-left"
 					>
-					<h2 class="mb-6 text-4xl leading-tight font-bold text-slate-900 md:text-5xl">
-						{vision.title}
-					</h2>
-					<p class="mb-8 text-lg leading-relaxed text-slate-600">
-						{vision.description}
-					</p>
-				</Reveal>
-			</div>
-		</div>
-	</section>
-
-	<section class="bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<div class="mb-16">
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-						>Our Team</span
-					>
-					<h2 class="mb-6 text-4xl font-bold text-slate-900 md:text-5xl">Our Legacy in Motion</h2>
-					<p class="max-w-2xl text-lg text-slate-600">
-						Meet the dedicated individuals working tirelessly to bridge the digital divide.
-					</p>
-				</div>
-			</Reveal>
-
-			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{#each team as member, i}
-					<Reveal delay={i * 0.1}>
-						<div
-							class="group relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-slate-100 shadow-sm transition-all duration-500 hover:shadow-2xl"
-						>
-							{#if member.image_url}
+						<span class="block overflow-hidden rounded-xl bg-slate-200">
+							{#if person.image_url}
 								<img
-									src={member.image_url}
-									alt={member.name}
-									class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+									src={person.image_url}
+									alt=""
+									loading="lazy"
+									class="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 ease-settle group-hover:scale-[1.04] {open
+										? 'scale-[1.04]'
+										: ''}"
 								/>
 							{:else}
-								<div
-									class="absolute inset-0 flex items-center justify-center bg-slate-300 font-medium text-slate-500"
-								>
-									{member.name}
-								</div>
+								<span class="block aspect-[4/5] w-full"></span>
 							{/if}
-
-							<div
-								class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-60 transition-opacity group-hover:opacity-80"
-							></div>
-
-							<div class="absolute bottom-0 left-0 w-full p-8">
-								<h3 class="mb-1 text-2xl font-bold text-white">{member.name}</h3>
-								<p class="text-sm font-bold tracking-wider text-[#4ADE80] uppercase">
-									{member.role}
-								</p>
-							</div>
+						</span>
+						<span class="mt-4 flex items-start justify-between gap-4">
+							<span>
+								<span class="block text-xl leading-snug font-bold group-hover:text-blue-700"
+									>{person.name}</span
+								>
+								<span class="mt-1 block text-lg leading-snug text-slate-700">{person.role}</span>
+							</span>
+							{#if person.bio}
+								<span aria-hidden="true" class="relative mt-1.5 h-5 w-5 shrink-0">
+									<span class="absolute top-[9px] h-0.5 w-5 bg-ink"></span>
+									<span
+										class="absolute top-[9px] h-0.5 w-5 bg-ink transition-transform duration-300 {open
+											? ''
+											: 'rotate-90'}"
+									></span>
+								</span>
+							{/if}
+						</span>
+					</button>
+					{#if open && person.bio}
+						<div transition:slide={{ duration: ms(320), easing: cubicOut }}>
+							<p class="pt-3 text-lg leading-relaxed">{person.bio}</p>
 						</div>
-					</Reveal>
-				{/each}
-			</div>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
+<section class="bg-leaf">
+	<div class="wrap grid gap-8 py-16 md:grid-cols-[1fr_auto] md:items-center md:py-24">
+		<div>
+			<h2 class="heading">Work with us</h2>
+			<p class="mt-4 max-w-xl text-xl leading-relaxed">
+				{supporters.title}
+				{supporters.logos.join(', ')}. You can mentor a student, offer an internship or give
+				equipment.
+			</p>
 		</div>
-	</section>
+		<div class="flex flex-wrap items-center gap-4">
+			<a href="/contact" class="btn btn-dark">Contact us</a>
+			<a href="/donate" class="btn btn-line">Pledge support</a>
+		</div>
+	</div>
+</section>
 
-	<section class="bg-white px-6 py-12 pb-32 md:px-12">
-		<Reveal>
-			<div
-				class="relative mx-auto max-w-7xl overflow-hidden rounded-[3rem] bg-slate-900 px-6 py-24 text-center"
-			>
-				<div class="relative z-10 mx-auto max-w-3xl">
-					<h2 class="mb-6 text-4xl font-extrabold tracking-tight text-white md:text-6xl">
-						{siteData.home.cta.title}
-					</h2>
-					<p class="mb-10 text-xl leading-relaxed text-slate-300">
-						{siteData.home.cta.subtitle}
-					</p>
-
-					<div
-						class="mb-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 font-bold text-white backdrop-blur"
-					>
-						<Users size={18} />
-						{siteData.home.cta.stat}
-					</div>
-
-					<div class="flex justify-center">
-						<a
-							href="/donate"
-							class="inline-flex items-center justify-center rounded-full bg-[#4ADE80] px-10 py-5 text-xl font-bold text-slate-900 shadow-2xl transition-all hover:scale-105 hover:bg-[#22c55e]"
-						>
-							Donate Now
-						</a>
-					</div>
-				</div>
-			</div>
-		</Reveal>
-	</section>
-</div>
+<style>
+	.photo {
+		animation: settle 1s var(--ease-settle) backwards;
+	}
+</style>

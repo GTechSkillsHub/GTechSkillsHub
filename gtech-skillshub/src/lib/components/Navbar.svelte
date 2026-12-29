@@ -1,119 +1,149 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { crossfade, fade, fly } from 'svelte/transition';
+	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/stores';
 	import { siteData } from '$lib/data';
-	import { Menu, X } from 'lucide-svelte';
+	import { cubicOut, ms } from '$lib/motion';
 
-	let isMobileOpen = false;
-	let scrollY = 0;
+	const links = [
+		{ href: '/programs', label: 'Programs' },
+		{ href: '/learn', label: 'Learn' },
+		{ href: '/opportunities', label: 'Opportunities' },
+		{ href: '/about', label: 'About' },
+		{ href: '/contact', label: 'Contact' }
+	];
+
+	let open = false;
+	let hidden = false;
+	let lastY = 0;
+	let toggle: HTMLButtonElement;
+	let menu: HTMLElement;
+
+	$: path = $page.url.pathname;
+	$: isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+
+	const [send, receive] = crossfade({ duration: () => ms(350), easing: cubicOut });
+
+	// Step aside while people read down the page, and return as soon as they scroll up.
+	function onScroll() {
+		const y = Math.max(0, window.scrollY);
+		if (Math.abs(y - lastY) < 8) return;
+		hidden = y > lastY && y > 240 && !open;
+		lastY = y;
+	}
+
+	async function setOpen(value: boolean) {
+		open = value;
+		document.documentElement.style.overflow = open ? 'hidden' : '';
+		document.querySelectorAll<HTMLElement>('main, footer').forEach((el) => (el.inert = open));
+		await tick();
+		if (open) menu?.querySelector('a')?.focus();
+	}
+
+	afterNavigate(() => {
+		if (open) setOpen(false);
+		hidden = false;
+		lastY = window.scrollY;
+	});
+
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && open) {
+			setOpen(false);
+			toggle.focus();
+		}
+	}
 </script>
 
-<svelte:window bind:scrollY />
+<svelte:window on:scroll={onScroll} on:keydown={onKeydown} />
 
-<div class="pointer-events-none fixed top-0 right-0 left-0 z-50 flex justify-center px-4 pt-6">
+<header
+	class="on-dark pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 transition-transform duration-300 focus-within:translate-y-0 md:pt-6 {hidden
+		? '-translate-y-28'
+		: ''}"
+	style:view-transition-name="menu"
+>
 	<nav
-		class="
-    pointer-events-auto flex w-full
-    max-w-6xl items-center
-    justify-between rounded-full border border-white/10
-    bg-[#0F172A]/90 px-6 py-3
-    shadow-2xl shadow-black/20 backdrop-blur-lg
-    transition-all duration-300
-    {scrollY > 20 ? 'scale-[0.98] opacity-95' : 'scale-100 opacity-100'}
-  "
+		aria-label="Main"
+		class="pointer-events-auto mx-auto flex max-w-6xl items-center justify-between rounded-full bg-ink py-2 pr-2 pl-6 text-white"
 	>
-		<a
-			href="/"
-			class="mr-4 flex items-center gap-2 text-2xl font-extrabold tracking-tight text-white"
-		>
+		<a href="/" class="text-xl font-extrabold tracking-tight whitespace-nowrap">
 			{siteData.general.name}
 		</a>
 
-		<div class="hidden items-center gap-6 text-sm font-medium text-slate-300 lg:flex">
-			<a href="/about" class="transition-colors hover:text-white">About</a>
-			<a href="/programs" class="transition-colors hover:text-white">Programs</a>
-			<a href="/opportunities" class="transition-colors hover:text-white">Opportunities</a>
-			<a href="/learn" class="transition-colors hover:text-white">Learn</a>
-			<a href="/contact" class="transition-colors hover:text-white">Contact</a>
-		</div>
+		<ul class="hidden items-center gap-1 lg:flex">
+			{#each links as link (link.href)}
+				<li>
+					<a
+						href={link.href}
+						aria-current={isCurrent(link.href) ? 'page' : undefined}
+						class="relative inline-flex min-h-11 items-center px-4 font-medium transition-colors hover:text-leaf"
+					>
+						{link.label}
+						{#if isCurrent(link.href)}
+							<span
+								in:receive={{ key: 'marker' }}
+								out:send={{ key: 'marker' }}
+								class="absolute inset-x-4 bottom-1.5 h-[3px] rounded-full bg-leaf"
+							></span>
+						{/if}
+					</a>
+				</li>
+			{/each}
+		</ul>
 
-		<div class="flex items-center gap-3 pl-4">
-			<a
-				href="/apply"
-				class="hidden items-center justify-center rounded-full bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition-all hover:scale-105 hover:bg-blue-500 lg:inline-flex"
-			>
-				Apply Now
-			</a>
-
+		<div class="flex items-center gap-1">
 			<a
 				href="/donate"
-				class="hidden items-center justify-center rounded-full bg-[#4ADE80] px-6 py-2.5 text-sm font-bold text-slate-900 shadow-lg shadow-green-900/20 transition-all hover:scale-105 hover:bg-[#22c55e] lg:inline-flex"
+				class="hidden min-h-11 items-center px-4 font-medium transition-colors hover:text-leaf lg:inline-flex"
 			>
-				Donate Now
+				Pledge support
 			</a>
-
+			<a href="/apply" class="btn !min-h-11 !px-6 !text-base max-[380px]:!px-4">Apply</a>
 			<button
-				class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 lg:hidden"
-				aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
-				aria-expanded={isMobileOpen}
-				on:click={() => (isMobileOpen = !isMobileOpen)}
+				bind:this={toggle}
+				type="button"
+				class="relative h-11 w-11 rounded-full lg:hidden"
+				aria-label={open ? 'Close menu' : 'Open menu'}
+				aria-expanded={open}
+				aria-controls="menu"
+				on:click={() => setOpen(!open)}
 			>
-				{#if isMobileOpen}
-					<X size={20} />
-				{:else}
-					<Menu size={20} />
-				{/if}
+				<span
+					class="absolute left-3 h-0.5 w-5 rounded bg-white transition-all duration-300 {open
+						? 'top-[21px] rotate-45'
+						: 'top-[17px]'}"
+				></span>
+				<span
+					class="absolute left-3 h-0.5 w-5 rounded bg-white transition-all duration-300 {open
+						? 'top-[21px] -rotate-45'
+						: 'top-[25px]'}"
+				></span>
 			</button>
 		</div>
 	</nav>
-</div>
+</header>
 
-{#if isMobileOpen}
+{#if open}
 	<div
-		class="animate-in fade-in zoom-in fixed inset-0 z-40 flex flex-col items-center justify-center space-y-6 bg-slate-900/95 p-6 backdrop-blur-xl duration-200"
+		id="menu"
+		bind:this={menu}
+		transition:fade={{ duration: ms(180) }}
+		class="on-dark fixed inset-0 z-40 overflow-y-auto bg-ink px-8 pt-28 pb-10 text-white lg:hidden"
 	>
-		<a href="/about" class="text-2xl font-bold text-white" on:click={() => (isMobileOpen = false)}
-			>About</a
-		>
-		<a
-			href="/programs"
-			class="text-2xl font-bold text-white"
-			on:click={() => (isMobileOpen = false)}>Programs</a
-		>
-		<a
-			href="/opportunities"
-			class="text-2xl font-bold text-white"
-			on:click={() => (isMobileOpen = false)}>Opportunities</a
-		>
-		<a href="/learn" class="text-2xl font-bold text-white" on:click={() => (isMobileOpen = false)}
-			>Learn</a
-		>
-
-		<a href="/contact" class="text-2xl font-bold text-white" on:click={() => (isMobileOpen = false)}
-			>Contact</a
-		>
-
-		<div class="mt-4 flex w-full max-w-xs flex-col gap-4">
-			<a
-				href="/apply"
-				class="w-full rounded-full bg-blue-600 py-4 text-center text-xl font-bold text-white"
-				on:click={() => (isMobileOpen = false)}
-			>
-				Apply Now
-			</a>
-			<a
-				href="/donate"
-				class="w-full rounded-full bg-[#4ADE80] py-4 text-center text-xl font-bold text-slate-900"
-				on:click={() => (isMobileOpen = false)}
-			>
-				Donate Now
-			</a>
-		</div>
-
-		<button
-			class="absolute top-8 right-8 text-white/50 hover:text-white"
-			aria-label="Close menu"
-			on:click={() => (isMobileOpen = false)}
-		>
-			<X size={32} />
-		</button>
+		<ul>
+			{#each [...links, { href: '/donate', label: 'Pledge support' }] as link, i (link.href)}
+				<li in:fly={{ y: 24, duration: ms(420), delay: ms(50 + i * 45), easing: cubicOut }}>
+					<a
+						href={link.href}
+						aria-current={isCurrent(link.href) ? 'page' : undefined}
+						on:click={() => setOpen(false)}
+						class="block py-3 text-3xl font-bold aria-[current=page]:text-leaf"
+					>
+						{link.label}
+					</a>
+				</li>
+			{/each}
+		</ul>
 	</div>
 {/if}

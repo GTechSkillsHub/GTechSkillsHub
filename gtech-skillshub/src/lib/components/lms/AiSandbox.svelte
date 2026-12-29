@@ -1,137 +1,77 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-	import { Bot, Send, Sparkles, Loader2 } from 'lucide-svelte';
+	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 
-	// The instructions passed from the MDsveX file to guide the AI's persona
-	export let systemPrompt: string = 'You are a helpful tutor.';
+	/** Instructions for the future AI tutor. Not used until a real one is connected. */
+	export const systemPrompt: string = '';
 
-	// Define the shape of our chat messages
-	type Message = {
-		role: 'user' | 'assistant';
-		content: string;
-	};
+	const key = `gtech-notes:${$page.params.phase}/${$page.params.module}`;
+	let text = '';
+	let state: 'idle' | 'saving' | 'saved' | 'failed' = 'idle';
+	let timer: ReturnType<typeof setTimeout>;
 
-	// Start with a welcoming message from the AI
-	let messages: Message[] = [
-		{
-			role: 'assistant',
-			content:
-				'The AI tutor is coming soon. Until then, try this activity in your notebook or with a mentor.'
+	onMount(() => {
+		try {
+			text = localStorage.getItem(key) ?? '';
+			if (text) state = 'saved';
+		} catch {
+			// Storage is blocked: the box still works for this visit.
 		}
-	];
+		return () => clearTimeout(timer);
+	});
 
-	let inputValue = '';
-	let isTyping = false;
-	let chatContainer: HTMLElement;
-
-	// Function to handle auto-scrolling to the newest message
-	async function scrollToBottom() {
-		await tick(); // Wait for Svelte to update the DOM
-		if (chatContainer) {
-			chatContainer.scrollTop = chatContainer.scrollHeight;
+	function save() {
+		try {
+			if (text) localStorage.setItem(key, text);
+			else localStorage.removeItem(key);
+			state = text ? 'saved' : 'idle';
+		} catch {
+			state = 'failed';
 		}
 	}
 
-	async function sendMessage() {
-		if (!inputValue.trim() || isTyping) return;
-
-		// 1. Add the user's message to the chat
-		const userMessage = inputValue.trim();
-		messages = [...messages, { role: 'user', content: userMessage }];
-		inputValue = '';
-		isTyping = true;
-		scrollToBottom();
-
-		// 2. MOCK THE BACKEND DELAY (Simulating an API call)
-		setTimeout(() => {
-			const mockResponse =
-				"The AI tutor isn't connected yet, so I can't answer. For now, work through this activity in your notebook or with a mentor.";
-
-			messages = [...messages, { role: 'assistant', content: mockResponse }];
-			isTyping = false;
-			scrollToBottom();
-		}, 1500); // 1.5 second delay
-	}
-
-	// Allow sending message with the Enter key
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Enter' && !event.shiftKey) {
-			event.preventDefault();
-			sendMessage();
-		}
+	function onInput() {
+		state = 'saving';
+		clearTimeout(timer);
+		timer = setTimeout(save, 600);
 	}
 </script>
 
-<div
-	class="my-8 flex h-[500px] flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white font-sans text-slate-900 shadow-xl"
->
-	<!-- Header -->
-	<div class="flex items-center gap-3 bg-slate-900 px-6 py-4 text-white">
-		<div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-md">
-			<Bot size={20} />
-		</div>
-		<div>
-			<h3 class="font-bold tracking-wide">AI Sandbox</h3>
-		</div>
-	</div>
+<svelte:window on:pagehide={() => state === 'saving' && save()} />
 
-	<!-- Chat History Area -->
-	<div bind:this={chatContainer} class="flex-grow overflow-y-auto scroll-smooth bg-slate-50 p-6">
-		<div class="flex flex-col gap-4">
-			{#each messages as msg}
-				{#if msg.role === 'user'}
-					<!-- User Bubble -->
-					<div
-						class="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-blue-600 px-5 py-3 text-white shadow-sm md:max-w-[75%]"
-					>
-						<p class="leading-relaxed">{msg.content}</p>
-					</div>
-				{:else}
-					<!-- Assistant Bubble -->
-					<div
-						class="mr-auto max-w-[85%] rounded-2xl rounded-tl-sm border border-slate-100 bg-white px-5 py-3 text-slate-700 shadow-sm md:max-w-[75%]"
-					>
-						<p class="leading-relaxed">{msg.content}</p>
-					</div>
-				{/if}
-			{/each}
-
-			<!-- Typing Indicator -->
-			{#if isTyping}
-				<div
-					class="mr-auto flex max-w-[85%] items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-100 bg-white px-5 py-4 text-slate-400 shadow-sm"
-				>
-					<Loader2 size={16} class="animate-spin" />
-					<span class="text-sm font-medium italic">Tutor is thinking...</span>
-				</div>
-			{/if}
-		</div>
-	</div>
-
-	<!-- Input Area -->
-	<div class="border-t border-slate-100 bg-white p-4">
-		<div
-			class="flex items-end gap-3 rounded-2xl bg-slate-100 p-2 focus-within:ring-2 focus-within:ring-blue-500/50"
-		>
-			<textarea
-				bind:value={inputValue}
-				on:keydown={handleKeydown}
-				placeholder="Type your message here..."
-				class="max-h-32 min-h-[44px] w-full resize-none bg-transparent px-3 py-2.5 font-medium text-slate-700 focus:outline-none"
-				rows="1"
-			></textarea>
-
-			<button
-				aria-label="Send message"
-				on:click={sendMessage}
-				disabled={!inputValue.trim() || isTyping}
-				class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#4ADE80] text-slate-900 transition-all hover:scale-105 hover:bg-[#22c55e] disabled:pointer-events-none disabled:opacity-50"
-			>
-				<Send size={18} class="ml-1" />
-			</button>
-		</div>
-		<p class="mt-2 text-center text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-			AI can make mistakes. Always verify information.
+<div class="not-prose my-10 rounded-xl bg-slate-100 p-6 md:p-8">
+	<label for="lesson-notes" class="block text-2xl font-bold">Write your answer</label>
+	<p class="mt-2 text-lg leading-relaxed text-slate-700">
+		The AI coach is not ready yet. Write here, then discuss it with your Habit Buddy or a mentor.
+	</p>
+	<textarea
+		id="lesson-notes"
+		bind:value={text}
+		on:input={onInput}
+		on:blur={() => state === 'saving' && save()}
+		rows="6"
+		class="input mt-5 leading-relaxed"
+	></textarea>
+	<div class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-lg">
+		<p aria-live="polite" class="text-slate-700">
+			{state === 'saving'
+				? 'Saving'
+				: state === 'saved'
+					? 'Saved in this browser'
+					: state === 'failed'
+						? 'Could not save. Copy your text before you leave.'
+						: 'Saves in this browser as you write'}
 		</p>
+		{#if text}
+			<button
+				type="button"
+				class="link min-h-11 cursor-pointer"
+				on:click={() => {
+					text = '';
+					clearTimeout(timer);
+					save();
+				}}>Clear my answer</button
+			>
+		{/if}
 	</div>
 </div>

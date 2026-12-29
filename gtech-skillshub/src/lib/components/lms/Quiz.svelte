@@ -1,102 +1,184 @@
 <script lang="ts">
-	import { CheckCircle2, XCircle, RotateCcw } from 'lucide-svelte';
+	import { tick } from 'svelte';
+	import { tweened } from 'svelte/motion';
+	import { fly, slide } from 'svelte/transition';
+	import { cubicOut, ms } from '$lib/motion';
 	import type { Question } from '../../../content/quizzes';
 
 	export let questions: Question[] = [];
 
+	let index = 0;
 	let answers: (number | null)[] = questions.map(() => null);
 	let checked = false;
+	let finished = false;
+	let focusTarget: HTMLElement;
+	const shownScore = tweened(0, { easing: cubicOut });
 
-	$: allAnswered = answers.every((a) => a !== null);
+	$: question = questions[index];
+	$: choice = answers[index];
+	$: correct = choice === question.answer;
 	$: score = questions.filter((q, i) => answers[i] === q.answer).length;
+	$: missed = questions.filter((q, i) => answers[i] !== q.answer);
+
+	async function moveFocus() {
+		await tick();
+		focusTarget?.focus({ preventScroll: true });
+		if (focusTarget && focusTarget.getBoundingClientRect().top < 100)
+			focusTarget.scrollIntoView({ block: 'center' });
+	}
+
+	function next() {
+		checked = false;
+		if (index < questions.length - 1) index += 1;
+		else {
+			finished = true;
+			shownScore.set(0, { duration: 0 });
+			shownScore.set(score, { duration: ms(900) });
+		}
+		moveFocus();
+	}
 
 	function retry() {
+		index = 0;
 		answers = questions.map(() => null);
-		checked = false;
+		checked = finished = false;
+		moveFocus();
 	}
 </script>
 
 <section
-	aria-labelledby="quiz-title"
-	class="mt-16 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm md:p-10"
+	id="quiz"
+	aria-label="Quiz"
+	class="on-dark mt-16 overflow-hidden rounded-xl bg-ink p-6 text-white md:p-10"
 >
-	<h2 id="quiz-title" class="text-2xl font-bold text-slate-900 md:text-3xl">Check Your Learning</h2>
-	<p class="mt-2 mb-8 text-slate-600">
-		{questions.length} quick questions. You can try as many times as you like.
-	</p>
-
-	<form on:submit|preventDefault={() => (checked = true)}>
-		{#each questions as q, i}
-			<fieldset class="mb-8" disabled={checked}>
-				<legend class="mb-3 text-lg font-bold whitespace-pre-wrap text-slate-900"
-					>{i + 1}. {q.question}</legend
-				>
-				<div class="space-y-2">
-					{#each q.options as option, j}
-						<label
-							class="flex items-start gap-3 rounded-xl border p-4 text-slate-700 {checked &&
-							j === q.answer
-								? 'border-green-400 bg-green-50'
-								: checked && answers[i] === j
-									? 'border-red-300 bg-red-50'
-									: 'border-slate-200'} {checked ? '' : 'cursor-pointer hover:bg-slate-50'}"
-						>
-							<input
-								type="radio"
-								name="question-{i}"
-								value={j}
-								bind:group={answers[i]}
-								class="mt-1 text-blue-600"
-							/>
-							<span class="flex-1">{option}</span>
-							{#if checked && j === q.answer}
-								<CheckCircle2
-									size={20}
-									class="mt-0.5 shrink-0 text-green-600"
-									aria-label="Correct answer"
-								/>
-							{:else if checked && answers[i] === j}
-								<XCircle size={20} class="mt-0.5 shrink-0 text-red-500" aria-label="Your answer" />
-							{/if}
-						</label>
-					{/each}
-				</div>
-				{#if checked}
-					<p class="mt-3 text-slate-600">
-						<strong class="text-slate-900">
-							{answers[i] === q.answer ? 'Correct.' : 'Not yet.'}
-						</strong>
-						{q.explanation}
-					</p>
-				{/if}
-			</fieldset>
-		{/each}
-
-		<div aria-live="polite">
-			{#if checked}
-				<p class="mb-4 text-xl font-bold text-slate-900">
-					You got {score} of {questions.length}.
-					{score === questions.length ? 'Excellent work!' : 'Read the notes above, then try again.'}
-				</p>
-			{/if}
+	<div class="flex items-center gap-4">
+		<h2 class="text-2xl font-bold">Quiz</h2>
+		<div class="flex flex-1 gap-1.5" aria-hidden="true">
+			{#each questions as q, i}
+				<span class="h-2 flex-1 overflow-hidden rounded-full bg-white/20">
+					<span
+						class="block h-full origin-left transition-transform duration-500 ease-settle {answers[
+							i
+						] === q.answer
+							? 'bg-leaf'
+							: 'bg-amber-300'}"
+						style:transform="scaleX({finished || i < index || (i === index && checked) ? 1 : 0})"
+					></span>
+				</span>
+			{/each}
 		</div>
+	</div>
 
-		{#if checked}
-			<button
-				type="button"
-				on:click={retry}
-				class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3 font-bold text-slate-900 transition-colors hover:bg-slate-100"
+	{#if finished}
+		<div in:fly={{ y: 20, duration: ms(450), easing: cubicOut }} class="mt-8">
+			<h3 bind:this={focusTarget} tabindex="-1" class="outline-none">
+				<span class="sr-only">You got {score} of {questions.length}.</span>
+				<span aria-hidden="true" class="text-6xl font-extrabold md:text-8xl"
+					>{Math.round($shownScore)} of {questions.length}</span
+				>
+			</h3>
+			<p class="mt-4 text-xl text-slate-300">
+				{missed.length
+					? 'Read these again before you retry:'
+					: 'Every answer was correct. Well done!'}
+			</p>
+			{#if missed.length}
+				<ul class="mt-4 space-y-4 text-lg">
+					{#each missed as q}
+						<li>
+							<p class="font-bold whitespace-pre-wrap">{q.question}</p>
+							<p class="mt-1 text-slate-300">{q.explanation}</p>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<button type="button" class="btn mt-8" on:click={retry}>Try the quiz again</button>
+		</div>
+	{:else}
+		{#key index}
+			<form
+				in:fly={{ x: index ? 40 : 0, duration: ms(400), easing: cubicOut }}
+				on:submit|preventDefault={() => (checked ? next() : (checked = choice !== null))}
+				class="mt-8"
 			>
-				<RotateCcw size={18} /> Try Again
-			</button>
-		{:else}
-			<button
-				type="submit"
-				disabled={!allAnswered}
-				class="rounded-full bg-blue-600 px-6 py-3 font-bold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
-			>
-				Check Answers
-			</button>
-		{/if}
-	</form>
+				<fieldset>
+					<legend>
+						<span class="block text-lg text-slate-300"
+							>Question {index + 1} of {questions.length}</span
+						>
+						<span
+							bind:this={focusTarget}
+							tabindex="-1"
+							class="mt-1 block text-2xl leading-snug font-bold whitespace-pre-wrap outline-none md:text-3xl"
+							>{question.question}</span
+						>
+					</legend>
+					<div class="mt-6 space-y-3">
+						{#each question.options as option, j}
+							{@const isAnswer = checked && j === question.answer}
+							{@const isWrong = checked && choice === j && !correct}
+							<label
+								class="flex min-h-14 items-center gap-4 rounded-lg border-2 px-5 py-3 text-lg transition-all duration-200 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-leaf {isAnswer
+									? 'border-leaf bg-leaf font-bold text-ink'
+									: isWrong
+										? 'nudge border-amber-300 text-amber-200'
+										: choice === j
+											? 'border-white bg-white/15'
+											: 'border-white/30'} {checked
+									? ''
+									: 'cursor-pointer hover:border-white active:scale-[0.99]'}"
+							>
+								<input
+									type="radio"
+									name="question-{index}"
+									value={j}
+									disabled={checked}
+									bind:group={answers[index]}
+									class="sr-only"
+								/>
+								<span class="flex-1">{option}</span>
+								{#if isAnswer}<span class="shrink-0">Correct answer</span>
+								{:else if isWrong}<span class="shrink-0">Your answer</span>{/if}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+
+				<div aria-live="polite">
+					{#if checked}
+						<div transition:slide={{ duration: ms(250), easing: cubicOut }}>
+							<p class="pt-5 text-xl leading-relaxed">
+								<strong class={correct ? 'text-leaf' : 'text-amber-200'}
+									>{correct ? 'Correct.' : 'Not quite.'}</strong
+								>
+								{question.explanation}
+							</p>
+						</div>
+					{/if}
+				</div>
+
+				<button type="submit" disabled={choice === null} class="btn mt-7">
+					{!checked
+						? 'Check answer'
+						: index < questions.length - 1
+							? 'Next question'
+							: 'See your score'}
+				</button>
+			</form>
+		{/key}
+	{/if}
 </section>
+
+<style>
+	.nudge {
+		animation: nudge 0.35s ease-out;
+	}
+	@keyframes nudge {
+		25% {
+			transform: translateX(-6px);
+		}
+		60% {
+			transform: translateX(4px);
+		}
+	}
+</style>

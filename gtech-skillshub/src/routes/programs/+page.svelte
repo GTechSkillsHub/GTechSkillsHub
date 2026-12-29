@@ -1,121 +1,108 @@
 <script lang="ts">
+	import { slide } from 'svelte/transition';
 	import Seo from '$lib/components/Seo.svelte';
-	import Photo from '$lib/components/Photo.svelte';
-	import Reveal from '$lib/components/Reveal.svelte';
-	import Button from '$lib/components/Button.svelte';
 	import { siteData } from '$lib/data';
-	import { ArrowRight, CheckCircle2, Laptop, Code, Rocket, Lightbulb } from 'lucide-svelte';
+	import { cubicOut, ms } from '$lib/motion';
 
-	// Receive the live database data from +page.server.ts
 	export let data;
 	$: ({ programs } = data);
-
-	// Keep the hero text from siteData for now
 	const { hero } = siteData.programsPage;
 
-	// Map database IDs to Svelte components
-	const iconMap: Record<string, any> = {
-		'digital-skills': Laptop,
-		'coding-beginners': Code,
-		'career-dev': Rocket,
-		'emerging-tech': Lightbulb
-	};
+	let openId: string | null = data.programs[0]?.id ?? null;
 </script>
 
 <Seo title="Programs" description={hero.subtitle} />
 
-<div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
-	<section
-		class="relative overflow-hidden rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12"
-	>
-		<div
-			class="pointer-events-none absolute top-0 right-0 h-full w-2/3 bg-gradient-to-l from-blue-900/20 to-transparent"
-		></div>
-		<div class="relative z-10 mx-auto max-w-7xl">
-			<Reveal>
-				<span
-					class="mb-8 inline-block rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-bold tracking-widest text-[#4ADE80] uppercase"
-				>
-					{hero.tag}
-				</span>
-				<h1 class="mb-8 max-w-4xl text-5xl leading-tight font-bold md:text-7xl">
-					{hero.title}
-				</h1>
-				<p class="max-w-2xl text-xl leading-relaxed text-slate-400">
-					{hero.subtitle}
-				</p>
-			</Reveal>
-		</div>
-	</section>
+<section class="wrap enter pt-36 pb-12 md:pt-48 md:pb-16">
+	<h1 class="title max-w-4xl">{hero.title}</h1>
+	<p class="mt-5 max-w-xl text-xl leading-relaxed text-slate-700">{hero.subtitle}</p>
+</section>
 
-	<section class="mt-12 px-6 pb-32 md:px-12">
-		<div class="mx-auto flex max-w-7xl flex-col gap-8">
-			{#each programs as program, i}
-				<Reveal delay={i * 0.1}>
-					<a
-						href="/programs/{program.id}"
-						class="group flex flex-col items-center gap-8 rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm transition-all duration-500 hover:shadow-2xl md:p-8 lg:flex-row lg:gap-12"
+{#if programs.length}
+	<ul class="border-b border-ink/20">
+		{#each programs as program (program.id)}
+			{@const open = openId === program.id}
+			<li
+				class="border-t border-ink/20 transition-colors duration-500 {open
+					? 'bg-leaf'
+					: 'hover:bg-slate-100'}"
+			>
+				<h2>
+					<button
+						type="button"
+						aria-expanded={open}
+						aria-controls="about-{program.id}"
+						on:click={() => (openId = open ? null : program.id)}
+						class="wrap flex cursor-pointer items-baseline justify-between gap-6 py-7 text-left md:py-9"
 					>
-						<div
-							class="relative aspect-video w-full shrink-0 overflow-hidden rounded-3xl bg-slate-100 lg:aspect-[4/3] lg:w-[40%]"
+						<span
+							class="text-3xl leading-tight font-bold transition-transform duration-500 ease-settle md:text-5xl {open
+								? 'md:translate-x-3'
+								: ''}">{program.title}</span
 						>
-							<Photo src={program.image_url} />
-							<div
-								class="absolute top-4 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-600 shadow-md"
-							>
-								<svelte:component this={iconMap[program.id] || Laptop} size={24} />
-							</div>
-						</div>
-
-						<div class="flex w-full flex-col justify-center py-2">
-							<div class="mb-4">
-								<span
-									class="rounded-full bg-blue-50 px-4 py-1.5 text-xs font-bold tracking-widest text-blue-600 uppercase"
-								>
-									{program.duration} Program
-								</span>
-							</div>
-							<h3
-								class="mb-4 text-3xl font-bold text-slate-900 transition-colors group-hover:text-blue-600"
-							>
-								{program.title}
-							</h3>
-							<p class="mb-8 text-lg leading-relaxed text-slate-600">
-								{program.description}
-							</p>
-							<div class="mb-8 grid grid-cols-2 gap-6 border-t border-slate-100 pt-6">
+						<span class="shrink-0 text-lg font-medium">{program.duration}</span>
+					</button>
+				</h2>
+				<div id="about-{program.id}">
+					{#if open}
+						<div transition:slide={{ duration: ms(450), easing: cubicOut }}>
+							<div class="wrap grid gap-10 pb-12 md:pb-16 lg:grid-cols-[4fr_5fr] lg:gap-20">
 								<div>
-									<p class="mb-1 text-xs font-bold tracking-widest text-slate-400 uppercase">
-										Target Audience
-									</p>
-									<p class="text-lg font-bold text-slate-900">{program.audience}</p>
-								</div>
-								<div>
-									<p class="mb-1 text-xs font-bold tracking-widest text-slate-400 uppercase">
-										Key Outcomes
-									</p>
-									<div class="flex flex-wrap gap-2">
-										{#each (program.outcomes ?? []).slice(0, 2) as outcome}
-											<span
-												class="inline-flex items-center gap-1 text-sm font-medium text-slate-700"
-											>
-												<CheckCircle2 size={14} class="text-[#4ADE80]" />
-												{outcome}
-											</span>
-										{/each}
+									<p class="max-w-md text-xl leading-relaxed">{program.description}</p>
+									<p class="mt-5 text-lg"><strong>For:</strong> {program.audience}</p>
+									<div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+										<a
+											href="/apply?program={encodeURIComponent(program.title)}"
+											class="btn btn-dark">Apply for this program</a
+										>
+										<a
+											href="/programs/{program.id}"
+											class="inline-flex min-h-12 items-center text-lg font-bold underline decoration-2 underline-offset-4 hover:no-underline"
+										>
+											Read more
+										</a>
 									</div>
 								</div>
-							</div>
-							<div class="flex items-center gap-2 font-bold text-blue-600">
-								Learn More <ArrowRight
-									size={18}
-									class="transition-transform group-hover:translate-x-1"
-								/>
+								{#if program.curriculum?.length}
+									<div>
+										<h3 class="text-xl font-bold">What you will learn</h3>
+										<ul class="mt-4 text-xl md:text-2xl">
+											{#each program.curriculum as topic, i}
+												<li class="topic py-2.5 leading-snug" style:--i={i}>{topic}</li>
+											{/each}
+										</ul>
+									</div>
+								{/if}
 							</div>
 						</div>
-					</a>
-				</Reveal>
-			{/each}
-		</div>
-	</section>
-</div>
+					{/if}
+				</div>
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<p class="wrap pb-20 text-xl">
+		We could not load the programs. Please refresh the page, or
+		<a href="/contact" class="link">send us a message</a>.
+	</p>
+{/if}
+
+<section class="wrap grid gap-6 py-20 md:grid-cols-[1fr_auto] md:items-center md:py-28">
+	<div>
+		<h2 class="heading">Not sure yet?</h2>
+		<p class="mt-3 max-w-xl text-xl text-slate-700">
+			Try the free online lessons first. You do not need an account.
+		</p>
+	</div>
+	<a href="/learn" class="btn justify-self-start">Browse the lessons</a>
+</section>
+
+<style>
+	.topic {
+		animation: rise-in 0.5s var(--ease-settle) backwards;
+		animation-delay: calc(120ms + var(--i) * 45ms);
+	}
+	.topic + .topic {
+		border-top: 1px solid rgb(15 23 42 / 0.25);
+	}
+</style>

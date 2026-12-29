@@ -1,144 +1,112 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Seo from '$lib/components/Seo.svelte';
-	import Photo from '$lib/components/Photo.svelte';
-	import { siteData } from '$lib/data';
-	import Reveal from '$lib/components/Reveal.svelte';
-	import { CheckCircle2, ArrowRight, Quote } from 'lucide-svelte';
+	import { reduced, reveal } from '$lib/motion';
 
 	export let data;
 	$: ({ program } = data);
+	$: topics = (program.curriculum ?? []) as string[];
 
-	// Testimonials are not in the database yet.
-	$: testimonials = siteData.programs.find((p) => p.id === program.id)?.testimonials ?? [];
+	let path: HTMLElement;
+	let filled = 1; // the finished state, also shown without JavaScript
+
+	// The line follows the reader: it reaches a topic as that topic reaches mid-screen.
+	function follow() {
+		if (!path || reduced()) return;
+		const box = path.getBoundingClientRect();
+		filled = Math.min(1, Math.max(0, (window.innerHeight * 0.62 - box.top) / box.height));
+	}
+	onMount(follow);
 </script>
 
+<svelte:window on:scroll={follow} on:resize={follow} />
 <Seo title={program.title} description={program.description} />
 
-<div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
-	<section
-		class="relative overflow-hidden rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12"
-	>
-		<div class="absolute inset-0 opacity-20"><Photo src={program.image_url} /></div>
-
-		<div
-			class="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/80 to-transparent"
-		></div>
-
-		<div class="relative z-10 mx-auto max-w-7xl">
-			<Reveal>
-				<span
-					class="mb-6 inline-block rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-bold tracking-widest text-[#4ADE80] uppercase"
-				>
-					{program.duration} Program
-				</span>
-				<h1 class="mb-6 max-w-4xl text-4xl leading-tight font-bold md:text-6xl">
-					{program.title}
-				</h1>
-				<p class="max-w-2xl text-xl leading-relaxed text-slate-300">
-					{program.subtitle || 'Empowering youth through digital excellence.'}
-				</p>
-			</Reveal>
+<article>
+	<header class="bg-leaf pt-32 pb-14 md:pt-44 md:pb-20">
+		<div class="wrap">
+			<a
+				href="/programs"
+				class="inline-flex min-h-11 items-center text-lg font-bold underline decoration-2 underline-offset-4 hover:no-underline"
+				>All programs</a
+			>
+			<h1 data-subject class="title mt-6 w-fit max-w-5xl">{program.title}</h1>
+			{#if program.subtitle}
+				<p class="mt-5 max-w-2xl text-xl leading-relaxed md:text-2xl">{program.subtitle}</p>
+			{/if}
 		</div>
-	</section>
+	</header>
 
-	<section class="px-6 py-24 pb-12 md:px-12">
-		<div class="mx-auto grid max-w-7xl gap-16 lg:grid-cols-3">
-			<div class="flex flex-col gap-12 lg:col-span-2">
-				<Reveal>
-					<div class="mb-12">
-						<h2 class="mb-6 text-3xl font-bold text-slate-900">Introduction & Commitment</h2>
-						<p class="text-lg leading-relaxed text-slate-600">
-							{program.full_description}
-						</p>
-					</div>
-				</Reveal>
+	<div class="wrap grid gap-14 py-16 md:py-24 lg:grid-cols-[1fr_20rem] lg:gap-24">
+		<div>
+			<p class="max-w-2xl text-xl leading-relaxed md:text-2xl md:leading-relaxed">
+				{program.full_description ?? program.description}
+			</p>
 
-				<Reveal delay={0.1}>
-					<div class="mb-12">
-						<h3 class="mb-6 text-2xl font-bold text-slate-900">Key Program Interventions</h3>
-						<div class="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-sm">
-							<ul class="space-y-4">
-								{#each program.curriculum ?? [] as item}
-									<li class="flex items-start gap-3">
-										<CheckCircle2 class="mt-1 shrink-0 text-[#4ADE80]" />
-										<span class="text-lg font-medium text-slate-700">{item}</span>
-									</li>
-								{/each}
-							</ul>
-						</div>
-					</div>
-				</Reveal>
-
-				{#if testimonials.length}<div class="mb-12">
-						<Reveal delay={0.2}
-							><h3 class="mb-6 text-2xl font-bold text-slate-900">Community Feedback</h3>
-							<div class="grid gap-6 md:grid-cols-2">
-								{#each testimonials as testimonial (testimonial.name)}
-									<div
-										class="relative rounded-[2rem] border border-slate-100 bg-white p-8 shadow-sm"
+			{#if topics.length}
+				<h2 class="heading mt-16 md:mt-24">What you will learn</h2>
+				<div bind:this={path} class="relative mt-10">
+					<ol>
+						{#each topics as topic, i}
+							{@const reached = filled * (topics.length - 1) >= i - 0.05}
+							{@const line = Math.min(1, Math.max(0, filled * (topics.length - 1) - i))}
+							<li class="relative pb-10 pl-12 last:pb-0 md:pb-14 md:pl-16">
+								{#if i < topics.length - 1}
+									<span
+										aria-hidden="true"
+										class="absolute top-4 -bottom-1 left-[11px] w-0.5 bg-slate-300 md:top-5 md:-bottom-2"
 									>
-										<Quote class="absolute top-6 right-6 text-blue-100" size={40} />
-										<p class="relative z-10 mb-6 leading-relaxed text-slate-600 italic">
-											"{testimonial.text}"
-										</p>
-										<div>
-											<p class="font-bold text-slate-900">{testimonial.name}</p>
-											<p class="text-xs font-bold tracking-widest text-[#4ADE80] uppercase">
-												{testimonial.role}
-											</p>
-										</div>
-									</div>
-								{/each}
-							</div></Reveal
-						>
-					</div>{/if}
-			</div>
-
-			<div class="relative hidden lg:block">
-				<div class="sticky top-24">
-					<Reveal delay={0.3}>
-						<div
-							class="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-2xl shadow-slate-200/50"
-						>
-							<span class="mb-2 block text-xs font-bold tracking-widest text-[#4ADE80] uppercase"
-								>Join the next cohort</span
-							>
-							<h3 class="mb-2 text-3xl font-bold text-slate-900">{program.title}</h3>
-
-							<div class="mt-4 mb-8 flex flex-wrap gap-2">
-								<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
-									>{program.audience}</span
-								>
-								<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
-									>Free of Cost</span
-								>
-							</div>
-
-							<p class="mb-8 text-sm text-slate-500">
-								Applications are open. Limited spots available for dedicated learners.
-							</p>
-
-							<a
-								href="/apply"
-								class="mb-4 inline-flex w-full items-center justify-center rounded-xl bg-[#4ADE80] px-8 py-4 text-lg font-bold text-slate-900 shadow-lg shadow-green-900/10 transition-all hover:scale-[1.02] hover:bg-[#22c55e]"
-							>
-								Register Now <ArrowRight size={20} class="ml-2" />
-							</a>
-							<p class="text-center text-xs text-slate-400">Takes 2 minutes to apply</p>
-						</div>
-					</Reveal>
+										<span class="block h-full origin-top bg-ink" style:transform="scaleY({line})"
+										></span>
+									</span>
+								{/if}
+								<span
+									aria-hidden="true"
+									class="absolute top-1 left-0 h-6 w-6 rounded-full border-2 transition-all duration-300 md:top-2 {reached
+										? 'scale-100 border-ink bg-leaf'
+										: 'scale-75 border-slate-400 bg-white'}"
+								></span>
+								<span class="text-2xl leading-snug font-bold md:text-3xl">{topic}</span>
+							</li>
+						{/each}
+					</ol>
 				</div>
-			</div>
-		</div>
-	</section>
+			{/if}
 
-	<!-- Mobile CTA: visible only on small screens -->
-	<div class="fixed inset-x-4 bottom-4 z-50 lg:hidden">
-		<a
-			href="/apply"
-			class="flex items-center justify-center gap-2 rounded-xl border-t border-slate-200 bg-[#4ADE80] px-6 py-3 text-lg font-bold text-slate-900 shadow-lg"
-		>
-			Register Now <ArrowRight size={18} class="ml-1" />
-		</a>
+			{#if program.outcomes?.length}
+				<div use:reveal class="mt-20 rounded-xl bg-slate-100 p-7 md:mt-28 md:p-10">
+					<h2 class="text-2xl font-bold md:text-3xl">By the end</h2>
+					<p class="mt-4 text-xl leading-relaxed">
+						You will have worked on: {program.outcomes.join(', ')}.
+					</p>
+				</div>
+			{/if}
+		</div>
+
+		<aside class="order-first lg:order-none">
+			<div class="lg:sticky lg:top-28">
+				<dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-lg lg:grid-cols-1">
+					<div>
+						<dt class="text-slate-700">Length</dt>
+						<dd class="text-xl font-bold">{program.duration}</dd>
+					</div>
+					<div>
+						<dt class="text-slate-700">Cost</dt>
+						<dd class="text-xl font-bold">Free</dd>
+					</div>
+					<div class="col-span-2 lg:col-span-1">
+						<dt class="text-slate-700">For</dt>
+						<dd class="text-xl font-bold">{program.audience}</dd>
+					</div>
+				</dl>
+				<a
+					href="/apply?program={encodeURIComponent(program.title)}"
+					class="btn btn-dark mt-8 w-full sm:w-auto lg:w-full">Apply for this program</a
+				>
+				<p class="mt-4">
+					<a href="/learn" class="link inline-flex text-lg">Try a free lesson first</a>
+				</p>
+			</div>
+		</aside>
 	</div>
-</div>
+</article>

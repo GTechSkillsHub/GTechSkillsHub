@@ -1,10 +1,4 @@
-import {
-    BookOpen, Code, Lightbulb, Rocket,
-    Users, Heart, Hand, MessageCircle, Globe,
-    Mail, Phone, MapPin, Laptop,
-    GraduationCap, Award,
-    CreditCard, CheckCircle, MousePointer2, UserCheck
-} from 'lucide-svelte';
+import { Code, Lightbulb, Rocket, Mail, Phone, MapPin, Laptop } from 'lucide-svelte';
 
 export const siteData = {
     general: {
@@ -22,21 +16,16 @@ export const siteData = {
 
     aboutPage: {
         hero: {
-            title: 'Bridging the Digital Divide',
-            subtitle: 'GTech SkillsHub equips refugee and underserved youth with digital literacy, programming, ethical AI, and professional skills — transforming isolation into opportunity.',
-            buttons: { primary: "Apply Now", secondary: "Learn More" },
-            bgImage: '/hero-placeholder.jpg',
+            title: 'A student-led project for young people in Mahama',
+            subtitle: 'We teach digital literacy, programming, ethical AI and professional skills in and around Mahama Refugee Camp.'
         },
-
         mission: {
-            title: "Inclusivity • Sustainability • Empowerment",
-            description: "We are united by a single goal: to bridge the digital divide. Through technology, education, and mentorship, we are building a future where every young person has the opportunity to thrive.",
-            image: "/mission-image.jpg"
+            title: "What we do",
+            description: "We bring technology training, mentorship and opportunities to refugee and Rwandan youth who have had little access to them."
         },
         vision: {
-            title: "Opportunity and Equality for All",
-            description: "We envision a world where location does not dictate potential. By providing access to world-class digital skills, we are leveling the playing field for refugees and underserved communities.",
-            image: "/vision-image.jpg"
+            title: "What we believe",
+            description: "Where you live should not decide what you can become."
         },
         team: [
             // Founders
@@ -58,18 +47,15 @@ export const siteData = {
 
     programsPage: {
         hero: {
-            tag: "Our Programs",
-            title: "Programs That Make A Difference",
-            subtitle: "Curriculum designed to empower refugee and underserved Rwandan youth with digital and professional skills.",
-            image: "/programs-hero.jpg"
+            title: "Choose what you want to learn",
+            subtitle: "Open a program to see what it covers and who it is for. All training is free."
         }
     },
 
     contactPage: {
         hero: {
-            tag: "Contact",
-            title: "Reach Out. We're Here Always",
-            subtitle: "Have questions, ideas, or need support? Connect with us — we're ready to listen and help."
+            title: "Talk to us",
+            subtitle: "Ask about training, a school visit, mentoring or working together."
         },
         infoCards: [
             { 
@@ -95,18 +81,10 @@ export const siteData = {
 
     opportunitiesPage: {
         hero: {
-            tag: "Opportunities Hub",
-            title: "Unlock Your Potential",
-            subtitle: "Curated scholarships, fellowships, and grants to accelerate your career and education.",
-            image: "/opportunities-hero.jpg"
-        },
-        howItWorks: [
-            { step: "01", title: "Browse", desc: "Explore our curated list of verified global opportunities." },
-            { step: "02", title: "Prepare", desc: "Use our guides to polish your CV and essays." },
-            { step: "03", title: "Apply", desc: "Submit your application directly to the provider." }
-        ]
+            title: "Find your next opportunity",
+            subtitle: "Scholarships, courses and funding from other organizations. Check who can apply, then apply with them directly."
+        }
     },
-
 
     opportunities: [
         {
@@ -181,59 +159,57 @@ export const siteData = {
     ],
     applyPage: {
         hero: {
-            tag: "Join the Hub",
-            title: "Start Your Digital Journey",
-            subtitle: "Apply now for our free training programs. Spaces are limited, so we encourage early applications."
+            title: "Apply to join",
+            subtitle: "Training is free. The form has three short steps."
         },
         requirements: [
-            "Must be between 16–28 years old",
-            "Resident of Mahama Camp or Kirehe District",
-            "Commitment to attend 80% of classes",
-            "Basic English literacy is a plus",
-            "Passion for technology and learning"
+            "Aged 16 to 28",
+            "Living in Mahama Camp or Kirehe District",
+            "Able to attend at least 80% of classes",
+            "Basic English helps, but is not required",
+            "Interested in technology and learning"
         ],
         steps: [
             { num: "01", text: "Fill out the form below" },
             { num: "02", text: "Attend a short interview" },
-            { num: "03", text: "Get selected & start learning" }
+            { num: "03", text: "If you are selected, start learning" }
         ]
     },
     home: {
         hero: {
-            title: 'Bridging the Digital Divide',
-            subtitle: 'Empowering refugee and underserved youth with digital literacy, programming, ethical AI, and professional skills.',
-            buttons: { primary: "Apply Now", secondary: "Learn More" },
-            bgImage: '/hero-placeholder.jpg',
+            title: 'Free digital skills training in Mahama',
+            subtitle: 'Learn computer basics, Python and career skills. For refugee and Rwandan youth aged 16–28.',
+            photoAlt: 'A GTech SkillsHub team member speaks to students in green shirts, seated in a covered stand.',
+            photoCaption: 'A school visit at GS Paysannat L.D'
         },
-        about: {
-            tag: "About Us",
-            title: "Empowering Youth Through Technology",
-            description: "Founded in 2025, GTech SkillsHub is a student-led initiative providing digital literacy, coding, ethical AI, and professional readiness for refugee and underserved youth in Mahama Camp.",
-            image: "/about-placeholder.jpg"
+        tryPython: {
+            title: 'Write your first Python code',
+            text: 'Change the name, then run the code. It works in your browser, with nothing to install.'
         },
+        programs: { title: 'Choose a program', text: 'All training is free.' },
+        join: { title: 'Who can join' },
+        visits: {
+            title: 'We bring sessions to local schools',
+            text: 'So far, we have reached more than 200 students through outreach and training. We have worked with GS Paysannat L.C and GS Paysannat L.D.',
+            laptopAlt: 'A laptop and projector showing a GTech Skills Hub slide titled Learn How To Learn.',
+            teamAlt: 'Two GTech SkillsHub team members stand at the front of a classroom, facing seated students.'
+        },
+        team: { title: 'Meet the team', text: 'GTech SkillsHub is a student-led initiative founded in 2025.' },
+        opportunities: { title: 'Opportunities open now', text: 'Scholarships, courses and grants from other organizations.' },
         supporters: {
-            title: "Our Trusted Supporters",
+            title: "Supported by",
             logos: ['Ashesi University', 'Mastercard Foundation Fellowship (Jim Leech)', 'UN MGCY'],
         }, 
-        impact: {
-            title: "Our Impact",
-            subtitle: "Together for change. See what our impact shows.",
-            stats: [
-                { value: "200+", label: "Students Reached", sub: "Through outreach & training" },
-                { value: "4", label: "Core Programs", sub: "Digital, Python, Career, AI" },
-                { value: "2", label: "Communities Engaged", sub: "GS Paysannat L.D & L.C" }
-            ]
-        },
         help: {
-            title: "How you can help",
-            subtitle: "United, We Transform. Empowering youth, bridging gaps, and building futures through technology.",
-            cards: [
-                { title: "Mentorship & Outreach", desc: "Motivating students through school outreach and guidance.", icon: Users },
-                { title: "Digital Skills Training", desc: "Providing access to computer literacy and safe internet use.", icon: Laptop },
-                { title: "Career Development", desc: "Helping youth prepare CVs, LinkedIn, and job readiness.", icon: Rocket },
-                { title: "Emerging Tech", desc: "Introducing ethical AI and data literacy for future opportunities.", icon: Lightbulb }
+            title: "Ways to help",
+            items: [
+                { title: "Pledge support", desc: "Tell us how much you wish to give. No payment is taken on this site yet.", href: "/donate" },
+                { title: "Mentor online", desc: "If you work in tech, guide a student remotely.", href: "/contact" },
+                { title: "Offer an internship", desc: "Give a student their first work experience.", href: "/contact" },
+                { title: "Give equipment", desc: "Donate laptops or other devices for training.", href: "/contact" }
             ]
         },
+        // Not shown on the home page until the quotes are confirmed.
         testimonials: {
             title: "Student Voices",
             subtitle: "Real stories from those we've helped and those who help sharing the hope & heart.",
@@ -251,7 +227,7 @@ export const siteData = {
         cta: {
             title: "Empowering Refugee Youth Through Technology",
             subtitle: "Join us in bridging the digital divide with digital literacy, Python programming, ethical AI, and career development.",
-            stat: "200+ Students Empowered"
+            stat: "200+ students reached"
         }
     },
 
@@ -364,36 +340,9 @@ export const siteData = {
     ],
     donatePage: {
         hero: {
-            tag: "Donate",
-            title: "Donate. Impact. Transform Lives.",
-            subtitle: "Your donation directly funds laptops, internet access, and mentorship for refugee youth."
+            title: "Pledge support",
+            subtitle: "Tell us how much you wish to give. No payment is taken here. We will email you about the next step."
         },
-        steps: [
-            { 
-                num: "1", 
-                title: "Enter Details", 
-                desc: "Please complete your basic essential information.",
-                icon: UserCheck 
-            },
-            { 
-                num: "2", 
-                title: "Select The Cause", 
-                desc: "Choose cause or program you want to support.",
-                icon: MousePointer2
-            },
-            { 
-                num: "3", 
-                title: "Enter Your Pledge", 
-                desc: "Enter how much you wish to give. No payment is taken here.",
-                icon: CreditCard 
-            },
-            { 
-                num: "4", 
-                title: "We Contact You", 
-                desc: "We email you with how to complete your donation.",
-                icon: CheckCircle 
-            }
-        ],
         faq: [
             { question: "What is your NGO's mission?", answer: "Our mission is to bridge the digital divide for refugee and underserved youth through technology and education." },
             { question: "How are donations used?", answer: "100% of public donations go directly to funding student laptops, internet access, and instructor stipends." },

@@ -1,406 +1,257 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import Photo from '$lib/components/Photo.svelte';
-	import Reveal from '$lib/components/Reveal.svelte';
-	import Button from '$lib/components/Button.svelte';
 	import AccordionItem from '$lib/components/AccordionItem.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import PythonEditor from '$lib/components/PythonEditor.svelte';
+	import { reveal } from '$lib/motion';
+	import { deadlineText } from '$lib/opportunities';
 	import { siteData } from '$lib/data';
-	import { Rocket, Users, ArrowRight } from 'lucide-svelte';
 
-	// Receive the live database data from +page.server.ts
 	export let data;
-	$: ({ programs, opportunities } = data);
+	$: ({ programs, opportunities, team } = data);
+	$: founders = team.filter((m) => m.role?.includes('Founder'));
+	$: members = team.filter((m) => !m.role?.includes('Founder'));
 
-	// Destructure correctly based on data.ts
-	const { hero, about, supporters, impact } = siteData.home;
+	const home = siteData.home;
+	const { requirements, steps } = siteData.applyPage;
+
+	const example = `name = "Aline"
+
+for day in range(1, 4):
+    print(name, "- day", day)`;
 </script>
 
-<Seo title="" />
+<Seo title={home.hero.title} description={home.hero.subtitle} />
 
-<div class="overflow-x-hidden font-sans text-slate-900">
-	<section class="relative flex h-screen min-h-[600px] items-center">
-		<div class="absolute inset-0 z-0">
-			<img src="/hero-image.jpg" alt="Hero Background" class="h-full w-full object-cover" />
-			<div class="absolute inset-0 bg-slate-900/60"></div>
+<div class="overflow-x-clip text-slate-900">
+	<!-- Opening -->
+	<section
+		class="flex min-h-[100svh] flex-col lg:grid lg:max-h-[1000px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]"
+	>
+		<div
+			class="enter flex flex-col justify-center px-6 pt-32 pb-8 md:px-12 lg:pt-36 lg:pb-16 lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))]"
+		>
+			<h1 class="title max-w-xl">
+				{home.hero.title}
+			</h1>
+			<p class="mt-5 max-w-md text-lg leading-relaxed text-slate-700 md:text-xl">
+				{home.hero.subtitle}
+			</p>
+			<div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+				<a href="/apply" class="btn">Apply to join</a>
+				<a href="/learn" class="link inline-flex min-h-12 items-center text-lg">
+					Try a free lesson
+				</a>
+			</div>
 		</div>
-
-		<div class="relative z-10 mx-auto w-full max-w-7xl px-6 pt-20 md:px-12">
-			<Reveal>
-				<div class="max-w-3xl">
-					<h1
-						class="mb-8 text-6xl leading-[0.95] font-extrabold tracking-tight text-white md:text-8xl"
-					>
-						{#each hero.title.split('.') as phrase}
-							{#if phrase.trim()}
-								<span class="block">{phrase.trim()}.</span>
-							{/if}
-						{/each}
-					</h1>
-
-					<p class="mb-10 max-w-xl text-xl leading-relaxed text-slate-200 md:text-2xl">
-						{hero.subtitle}
-					</p>
-
-					<div class="flex flex-wrap items-center gap-4">
-						<a
-							href="/apply"
-							class="inline-flex items-center justify-center rounded-full bg-[#4ADE80] px-8 py-4 text-lg font-bold text-slate-900 shadow-lg shadow-green-900/20 transition-all hover:scale-105 hover:bg-[#22c55e]"
-						>
-							{hero.buttons.primary}
-						</a>
-						<a
-							href="/about"
-							class="inline-flex items-center justify-center gap-3 rounded-full bg-white px-8 py-4 text-lg font-bold text-slate-900 transition-all hover:bg-slate-100"
-						>
-							{hero.buttons.secondary}
-						</a>
-					</div>
-				</div>
-			</Reveal>
-		</div>
+		<img
+			src="/home/school-visit-1200.webp"
+			srcset="/home/school-visit-700.webp 700w, /home/school-visit-1200.webp 1200w"
+			sizes="(min-width: 1024px) 52vw, 100vw"
+			width="1200"
+			height="1472"
+			alt={home.hero.photoAlt}
+			fetchpriority="high"
+			class="h-0 min-h-[260px] w-full flex-1 [animation:settle_1s_var(--ease-settle)_backwards] object-cover object-[50%_45%] lg:h-full lg:min-h-0"
+		/>
 	</section>
+	<p class="wrap py-3 text-sm text-slate-600 lg:text-right">{home.hero.photoCaption}</p>
 
-	<section class="overflow-hidden bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
+	<!-- Try a lesson -->
+	<section class="on-dark mt-10 bg-ink py-16 text-white md:mt-16 md:py-24">
+		<div class="wrap grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
 			<div>
-				<Reveal>
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase">
-						{about.tag}
-					</span>
-					<h2 class="mb-6 text-4xl leading-[1.1] font-bold text-slate-900 md:text-5xl">
-						{about.title}
-					</h2>
-					<p class="mb-8 text-lg leading-relaxed text-slate-600">
-						{about.description}
-					</p>
-					<Button href="/about" variant="outline">
-						Learn More <ArrowRight size={18} />
-					</Button>
-				</Reveal>
-			</div>
-			<Reveal delay={0.2}>
-				<div class="relative">
-					<div
-						class="relative aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-slate-100 shadow-2xl"
-					>
-						<Photo src={about.image} alt="GTech SkillsHub students" />
-					</div>
-				</div>
-			</Reveal>
-		</div>
-	</section>
-
-	<section class="border-y border-slate-100 bg-slate-50/50 py-12">
-		<div class="mx-auto max-w-7xl px-6 text-center md:px-12">
-			<Reveal>
-				<p class="mb-8 text-sm font-bold tracking-widest text-slate-400 uppercase">
-					{supporters.title}
+				<h2 class="heading">{home.tryPython.title}</h2>
+				<p class="mt-5 max-w-md text-lg leading-relaxed text-slate-300">{home.tryPython.text}</p>
+				<p class="mt-8 max-w-md text-lg leading-relaxed text-slate-300">
+					There are 20 free lessons, each with a short quiz. You do not need an account.
 				</p>
-				<div
-					class="flex flex-wrap items-center justify-center gap-12 opacity-60 grayscale transition-all duration-500 hover:grayscale-0 md:gap-20"
-				>
-					{#each supporters.logos as logo}
-						<div class="flex items-center gap-2 text-2xl font-bold text-slate-800">
-							<div class="h-8 w-8 rounded-full bg-slate-300"></div>
-							{logo}
-						</div>
-					{/each}
-				</div>
-			</Reveal>
-		</div>
-	</section>
-
-	<section class="bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<div class="mb-16 max-w-2xl">
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-						>Our Impact</span
-					>
-					<h2 class="mb-4 text-4xl font-bold text-slate-900">{impact.title}</h2>
-					<p class="text-lg text-slate-600">{impact.subtitle}</p>
-				</div>
-			</Reveal>
-
-			<div class="grid gap-8 md:grid-cols-3">
-				{#each impact.stats as stat, i}
-					<Reveal delay={i * 0.1}>
-						<div
-							class="rounded-[2rem] border border-slate-100 bg-slate-50 p-10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-						>
-							<div
-								class="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm"
-							>
-								<Rocket size={32} />
-							</div>
-							<h3 class="mb-2 text-5xl font-extrabold text-slate-900">{stat.value}</h3>
-							<p class="mb-1 text-xl font-bold text-slate-700">{stat.label}</p>
-							<p class="text-slate-500">{stat.sub}</p>
-						</div>
-					</Reveal>
-				{/each}
+				<a href="/learn" class="link mt-4 inline-flex text-lg"> See all lessons </a>
 			</div>
+			<PythonEditor initialCode={example} id="try-python" rows={5} />
 		</div>
 	</section>
 
-	<section class="bg-slate-50 px-6 py-24 md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<div class="mb-12 flex items-end justify-between">
-					<div>
-						<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-							>Programs</span
-						>
-						<h2 class="mb-4 text-4xl font-bold text-slate-900">Spark Positive Change</h2>
-						<p class="text-slate-600">
-							Our efforts provide care, skills, and support igniting hope.
-						</p>
-					</div>
-					<a href="/programs" class="hidden font-bold text-blue-600 hover:underline md:block"
-						>View All Programs</a
-					>
-				</div>
-			</Reveal>
-
-			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-				{#each programs.slice(0, 3) as program, i}
-					<Reveal delay={i * 0.1}>
+	<!-- Programs -->
+	{#if programs.length}
+		<section class="wrap py-20 md:py-28">
+			<h2 class="heading">{home.programs.title}</h2>
+			<p class="mt-3 text-lg text-slate-700">{home.programs.text}</p>
+			<ul
+				use:reveal={{ children: true }}
+				class="mt-10 divide-y divide-slate-300 border-y border-slate-300 md:mt-14"
+			>
+				{#each programs as program (program.id)}
+					<li>
 						<a
 							href="/programs/{program.id}"
-							class="group relative flex h-full flex-col rounded-[2rem] border border-slate-100 bg-white p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-100/50"
+							class="group grid gap-x-10 gap-y-2 py-7 md:grid-cols-[5fr_6fr_auto] md:items-baseline md:py-9"
 						>
-							<div class="relative mb-6 h-48 overflow-hidden rounded-2xl bg-slate-100">
-								<Photo src={program.image_url} />
-							</div>
-							<div class="mb-4 flex items-center justify-between">
+							<h3 class="text-2xl font-bold md:text-3xl">
 								<span
-									class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-wider text-blue-600 uppercase"
+									data-subject
+									class="inline-block transition-[color,transform] duration-300 ease-settle group-hover:translate-x-2 group-hover:text-blue-700"
+									>{program.title}</span
 								>
-									{program.duration}
-								</span>
-							</div>
-							<h3 class="mb-3 text-2xl font-bold transition-colors group-hover:text-blue-600">
-								{program.title}
 							</h3>
-							<p class="mb-6 line-clamp-3 flex-grow text-slate-600">{program.description}</p>
-							<div
-								class="mt-auto flex items-center border-t border-slate-100 pt-6 font-bold text-blue-600"
-							>
-								Learn More <ArrowRight
-									size={18}
-									class="ml-2 transition-transform group-hover:translate-x-1"
-								/>
-							</div>
+							<p class="max-w-prose text-lg leading-relaxed text-slate-700">
+								{program.description}
+							</p>
+							<p class="font-bold md:w-28 md:text-right">{program.duration}</p>
 						</a>
-					</Reveal>
+					</li>
 				{/each}
-			</div>
-		</div>
-	</section>
-	<section class="bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<div class="mb-16 max-w-2xl">
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-						>Get Involved</span
-					>
-					<h2 class="mb-4 text-4xl font-bold text-slate-900">{siteData.home.help.title}</h2>
-					<p class="text-lg text-slate-600">{siteData.home.help.subtitle}</p>
-				</div>
-			</Reveal>
+			</ul>
+		</section>
+	{/if}
 
-			<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-				{#each siteData.home.help.cards as card, i}
-					<Reveal delay={i * 0.1}>
-						<div
-							class="group h-full rounded-[2rem] border border-slate-100 bg-slate-50 p-8 transition-all duration-300 hover:bg-white hover:shadow-xl"
-						>
-							<div
-								class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-900 shadow-sm transition-colors group-hover:bg-blue-600 group-hover:text-white"
-							>
-								<svelte:component this={card.icon} size={28} />
-							</div>
-							<h3 class="mb-3 text-xl font-bold text-slate-900">{card.title}</h3>
-							<p class="leading-relaxed text-slate-600">{card.desc}</p>
-						</div>
-					</Reveal>
-				{/each}
+	<!-- Who can join -->
+	<section class="bg-leaf py-16 md:py-24">
+		<div class="wrap grid gap-12 lg:grid-cols-2 lg:gap-20">
+			<div>
+				<h2 class="heading">{home.join.title}</h2>
+				<ul class="mt-8 list-disc space-y-3 pl-6 text-xl leading-relaxed">
+					{#each requirements as requirement}
+						<li>{requirement}</li>
+					{/each}
+				</ul>
+			</div>
+			<div>
+				<h3 class="text-2xl font-bold md:text-3xl">How to apply</h3>
+				<ol class="mt-8 list-decimal space-y-3 pl-6 text-xl leading-relaxed">
+					{#each steps as step}
+						<li>{step.text.replace('the form below', 'the application form')}</li>
+					{/each}
+				</ol>
+				<a href="/apply" class="btn btn-dark mt-9"> Open the application form </a>
 			</div>
 		</div>
 	</section>
 
-	<section class="bg-slate-50 px-6 py-24 md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<div class="mb-12 flex items-end justify-between">
+	<!-- School visits -->
+	<section class="wrap grid gap-10 py-20 md:py-28 lg:grid-cols-[7fr_4fr] lg:items-end lg:gap-14">
+		<div>
+			<h2 class="heading max-w-2xl">{home.visits.title}</h2>
+			<p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-700 md:text-xl">
+				{home.visits.text}
+			</p>
+			<img
+				use:reveal
+				src="/home/laptop-776.webp"
+				width="776"
+				height="401"
+				alt={home.visits.laptopAlt}
+				loading="lazy"
+				class="mt-10 w-full max-w-[776px] rounded-xl"
+			/>
+		</div>
+		<img
+			use:reveal
+			src="/home/team-session-473.webp"
+			width="473"
+			height="680"
+			alt={home.visits.teamAlt}
+			loading="lazy"
+			class="w-2/3 max-w-[473px] justify-self-end rounded-xl lg:w-full"
+		/>
+	</section>
+
+	<!-- Team -->
+	{#if team.length}
+		<section class="bg-slate-100 py-20 md:py-28">
+			<div class="wrap">
+				<h2 class="heading">{home.team.title}</h2>
+				<p class="mt-3 text-lg text-slate-700">{home.team.text}</p>
+				<div class="mt-12 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+					<ul use:reveal={{ children: true }} class="grid grid-cols-2 gap-5 md:gap-8">
+						{#each founders as person (person.name)}
+							<li>
+								<img
+									src={person.image_url}
+									alt=""
+									loading="lazy"
+									class="aspect-[4/5] w-full rounded-xl bg-slate-200 object-cover object-top"
+								/>
+								<p class="mt-4 text-lg leading-snug font-bold md:text-xl">{person.name}</p>
+								<p class="mt-1 text-slate-700">{person.role}</p>
+							</li>
+						{/each}
+					</ul>
 					<div>
-						<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-							>Opportunities Hub</span
-						>
-						<h2 class="text-4xl font-bold text-slate-900">Latest Opportunities</h2>
-						<p class="mt-2 text-slate-600">
-							Scholarships, Fellowships, and Grants curated for you.
+						<ul class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+							{#each members as person (person.name)}
+								<li>
+									<p class="text-lg font-bold">{person.name}</p>
+									<p class="text-slate-700">{person.role}</p>
+								</li>
+							{/each}
+						</ul>
+						<a href="/about" class="link mt-6 inline-flex min-h-12 items-center text-lg">
+							Read about us
+						</a>
+						<p class="mt-6 leading-relaxed text-slate-700">
+							{home.supporters.title}
+							{home.supporters.logos.join(', ')}.
 						</p>
 					</div>
-					<Button href="/opportunities" variant="outline">View All</Button>
 				</div>
-			</Reveal>
-
-			<div class="grid gap-8 md:grid-cols-3">
-				{#each opportunities as opp, i}
-					<Reveal delay={i * 0.1}>
-						<a href="/opportunities/{opp.id}" class="group block flex h-full flex-col">
-							<div
-								class="relative mb-6 aspect-[16/10] overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-sm"
-							>
-								<Photo src={opp.image_url} />
-								<div
-									class="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-widest text-blue-600 uppercase shadow-sm backdrop-blur"
-								>
-									{opp.category}
-								</div>
-							</div>
-
-							<h3
-								class="mb-2 text-xl leading-tight font-bold text-slate-900 transition-colors group-hover:text-blue-600"
-							>
-								{opp.title}
-							</h3>
-
-							<p class="mb-4 line-clamp-2 flex-grow text-sm text-slate-500">
-								{opp.description}
-							</p>
-
-							<p
-								class="mt-auto flex items-center gap-2 text-sm font-bold tracking-wider text-blue-600 uppercase"
-							>
-								View Details <ArrowRight
-									size={16}
-									class="transition-transform group-hover:translate-x-1"
-								/>
-							</p>
-						</a>
-					</Reveal>
-				{/each}
 			</div>
-		</div>
-	</section>
+		</section>
+	{/if}
 
-	<section class="border-y border-slate-100 bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto grid max-w-7xl items-start gap-16 lg:grid-cols-2">
-			<Reveal>
-				<div class="sticky top-24">
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-						>Testimonials</span
-					>
-					<h2 class="mb-6 text-4xl leading-tight font-bold text-slate-900 md:text-5xl">
-						{siteData.home.testimonials.title}
-					</h2>
-					<p class="mb-8 max-w-md text-lg leading-relaxed text-slate-600">
-						{siteData.home.testimonials.subtitle}
-					</p>
-				</div>
-			</Reveal>
-
-			<div class="grid gap-8">
-				{#each siteData.home.testimonials.items as item, i}
-					<Reveal delay={i * 0.2}>
-						<div class="relative rounded-[2.5rem] bg-slate-50 p-10">
-							<div class="absolute top-8 right-8 text-blue-200">
-								<svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor"
-									><path
-										d="M14.017 21L14.017 18C14.017 16.896 14.321 15.923 14.929 15.081C15.537 14.239 16.354 13.535 17.379 12.969L17.379 11.969C16.354 11.969 15.602 11.666 15.122 11.06C14.642 10.454 14.402 9.688 14.402 8.761C14.402 7.813 14.652 7.025 15.152 6.396C15.652 5.767 16.368 5.453 17.3 5.453C18.232 5.453 18.964 5.776 19.496 6.422C20.028 7.068 20.294 7.856 20.294 8.788C20.294 9.876 19.957 10.99 19.283 12.129C18.609 13.268 17.652 14.505 16.412 15.841L15.358 16.929L14.017 21ZM3.729 21L3.729 18C3.729 16.896 4.033 15.923 4.641 15.081C5.249 14.239 6.066 13.535 7.091 12.969L7.091 11.969C6.066 11.969 5.314 11.666 4.834 11.06C4.354 10.454 4.114 9.688 4.114 8.761C4.114 7.813 4.364 7.025 4.864 6.396C5.364 5.767 6.08 5.453 7.012 5.453C7.944 5.453 8.676 5.776 9.208 6.422C9.74 7.068 10.006 7.856 10.006 8.788C10.006 9.876 9.669 10.99 8.995 12.129C8.321 13.268 7.364 14.505 6.124 15.841L5.07 16.929L3.729 21Z"
-									></path></svg
-								>
-							</div>
-
-							<p
-								class="relative z-10 mb-8 text-xl leading-relaxed font-medium text-slate-900 md:text-2xl"
-							>
-								"{item.quote}"
-							</p>
-
-							<div class="flex items-center gap-4">
-								<div class="h-12 w-12 overflow-hidden rounded-full bg-slate-200"></div>
-								<div>
-									<h4 class="font-bold text-slate-900">{item.author}</h4>
-									<p class="text-sm font-bold tracking-wider text-slate-500 uppercase">
-										{item.role}
-									</p>
-								</div>
-							</div>
-						</div>
-					</Reveal>
-				{/each}
-			</div>
-		</div>
-	</section>
-
-	<section class="bg-white px-6 py-24 md:px-12">
-		<div class="mx-auto max-w-3xl">
-			<Reveal>
-				<div class="mb-16 text-center">
-					<span class="mb-4 block text-sm font-bold tracking-widest text-blue-600 uppercase"
-						>FAQ</span
-					>
-					<h2 class="mb-4 text-4xl font-bold text-slate-900">
-						What You're Thinking,<br />We've Answered.
-					</h2>
-				</div>
-			</Reveal>
-
-			<Reveal delay={0.2}>
-				<div
-					class="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-2xl shadow-slate-200/50 md:p-12"
-				>
-					{#each siteData.home.faq as item}
-						<AccordionItem question={item.question}>
-							{item.answer}
-						</AccordionItem>
-					{/each}
-				</div>
-			</Reveal>
-		</div>
-	</section>
-
-	<section class="bg-white px-6 py-12 pb-32 md:px-12">
-		<Reveal>
-			<div
-				class="relative mx-auto max-w-7xl overflow-hidden rounded-[3rem] bg-slate-900 px-6 py-24 text-center"
-			>
-				<div class="absolute inset-0 opacity-40">
-					<img
-						src="/hero-image.jpg"
-						alt="Background"
-						class="h-full w-full object-cover grayscale"
-					/>
-				</div>
-
-				<div class="relative z-10 mx-auto max-w-3xl">
-					<h2 class="mb-6 text-4xl font-extrabold tracking-tight text-white md:text-6xl">
-						{siteData.home.cta.title}
-					</h2>
-					<p class="mb-10 text-xl leading-relaxed text-slate-300">
-						{siteData.home.cta.subtitle}
-					</p>
-
-					<div
-						class="mb-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 font-bold text-white backdrop-blur"
-					>
-						<Users size={18} />
-						{siteData.home.cta.stat}
-					</div>
-
-					<div class="flex justify-center">
-						<a
-							href="/donate"
-							class="inline-flex items-center justify-center rounded-full bg-[#4ADE80] px-10 py-5 text-xl font-bold text-slate-900 shadow-2xl transition-all hover:scale-105 hover:bg-[#22c55e]"
+	<!-- Opportunities -->
+	{#if opportunities.length}
+		<section class="wrap py-20 md:py-28">
+			<h2 class="heading">{home.opportunities.title}</h2>
+			<p class="mt-3 text-lg text-slate-700">{home.opportunities.text}</p>
+			<ul class="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
+				{#each opportunities as opp (opp.id)}
+					<li>
+						<a data-subject href="/opportunities/{opp.id}" class="link text-2xl leading-snug"
+							>{opp.title}</a
 						>
-							Donate Now
+						<p class="mt-3 max-w-prose text-lg leading-relaxed text-slate-700">
+							{opp.description}
+						</p>
+						<p class="mt-2 text-slate-700">{opp.provider}. {deadlineText(opp.deadline)}</p>
+					</li>
+				{/each}
+			</ul>
+			<a href="/opportunities" class="link mt-10 inline-flex min-h-12 items-center text-lg">
+				See all opportunities
+			</a>
+		</section>
+	{/if}
+
+	<!-- Ways to help -->
+	<section class="on-dark bg-ink py-20 text-white md:py-28">
+		<div class="wrap grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+			<h2 class="heading">{home.help.title}</h2>
+			<ul use:reveal={{ children: true }} class="space-y-8">
+				{#each home.help.items as item}
+					<li class="grid gap-x-8 gap-y-1 sm:grid-cols-[2fr_3fr] sm:items-baseline">
+						<a
+							href={item.href}
+							class="inline-flex min-h-11 items-center justify-self-start text-2xl font-bold underline decoration-leaf decoration-2 underline-offset-8 hover:text-leaf"
+						>
+							{item.title}
 						</a>
-					</div>
-				</div>
-			</div>
-		</Reveal>
+						<p class="text-lg leading-relaxed text-slate-300">{item.desc}</p>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</section>
+
+	<!-- Questions -->
+	<section class="mx-auto max-w-3xl px-6 py-20 md:py-28">
+		<h2 class="heading">Common questions</h2>
+		<div class="mt-8">
+			{#each home.faq as item}
+				<AccordionItem question={item.question}>{item.answer}</AccordionItem>
+			{/each}
+		</div>
+		<p class="mt-8 text-lg text-slate-700">
+			Something else? <a href="/contact" class="link">Send us a message</a>
+		</p>
 	</section>
 </div>

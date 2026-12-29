@@ -1,77 +1,109 @@
 <script lang="ts">
-	import Quiz from '$lib/components/lms/Quiz.svelte';
-	import { quizzes } from '../../../../content/quizzes';
-	import Seo from '$lib/components/Seo.svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { draw, slide } from 'svelte/transition';
 	import { page } from '$app/stores';
+	import Quiz from '$lib/components/lms/Quiz.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { cubicOut, ms } from '$lib/motion';
 	import { progress } from '$lib/progress';
-	import { Clock, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-svelte';
+	import { quizzes } from '../../../../content/quizzes';
 
-	// Receive the dynamically loaded SVX module from +page.ts
 	export let data;
 
-	// Capitalize 'Content' so Svelte knows it is a component to be rendered
 	$: ({ content: Content, meta } = data);
 	$: path = `${$page.params.phase}/${$page.params.module}`;
 	$: done = $progress.includes(path);
-	$: next = data.modules[data.modules.findIndex((m) => m.path === path) + 1];
+	$: index = data.modules.findIndex((m) => m.path === path);
+	$: current = data.modules[index];
+	$: next = data.modules[index + 1];
+	$: doneCount = data.modules.filter((m) => $progress.includes(m.path)).length;
 
-	onMount(progress.load);
+	let article: HTMLElement;
+	let read = 0;
+	let sections: { id: string; text: string }[] = [];
+	let active = '';
+
+	function measure() {
+		if (!article) return;
+		const box = article.getBoundingClientRect();
+		read = Math.min(1, Math.max(0, (window.innerHeight - box.top) / box.height));
+		active =
+			[...sections, { id: 'quiz', text: 'Quiz' }]
+				.filter((s) => {
+					const el = document.getElementById(s.id);
+					return el && el.getBoundingClientRect().top < window.innerHeight * 0.35;
+				})
+				.pop()?.id ?? '';
+	}
+
+	// Build the section guide from the headings in the lesson text.
+	async function outline(_path: string) {
+		await tick();
+		if (!article) return;
+		sections = [...article.querySelectorAll('h2')].map((h) => {
+			const text = h.textContent?.trim() ?? '';
+			h.id ||= text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+			return { id: h.id, text };
+		});
+		measure();
+	}
+
+	let mounted = false;
+	onMount(() => {
+		progress.load();
+		mounted = true;
+	});
+	$: if (mounted) outline(path);
 </script>
 
+<svelte:window on:scroll={measure} on:resize={measure} />
 <Seo title={meta.title} />
 
-<div class="min-h-screen bg-slate-50 pt-20 font-sans text-slate-900 md:pt-24">
-	<!-- Header / Navigation Bar -->
-	<header class="border-b border-slate-200 bg-white px-6 py-4">
-		<div class="mx-auto flex max-w-4xl items-center justify-between">
-			<a
-				href="/learn"
-				class="flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-blue-600"
-			>
-				<ArrowLeft size={16} /> Back to Curriculum
-			</a>
-			<span
-				class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold tracking-widest text-blue-600 uppercase"
-			>
-				Phase {meta.phase || '1'}
-			</span>
-		</div>
-	</header>
+<div
+	aria-hidden="true"
+	class="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-leaf"
+	style:transform="scaleX({read})"
+></div>
 
-	<div class="mx-auto max-w-4xl px-6 py-12 md:px-12">
-		<!-- Lesson Meta Information -->
-		<div class="mb-12 border-b border-slate-200 pb-12">
-			<h1 class="mb-6 text-4xl leading-tight font-extrabold text-slate-900 md:text-5xl">
-				{meta.title}
-			</h1>
+<header class="bg-slate-100 pt-32 pb-12 md:pt-44 md:pb-16">
+	<div class="wrap">
+		<a href="/learn" class="link inline-flex text-lg">All lessons</a>
+		<h1
+			data-subject
+			class="mt-6 w-fit max-w-4xl text-4xl leading-tight font-extrabold tracking-tight text-balance md:text-6xl"
+		>
+			{current?.title ?? meta.title}
+		</h1>
+		<p class="mt-5 text-lg text-slate-700 md:text-xl">
+			Lesson {current?.number} of {data.modules.length}{meta.time
+				? `, ${meta.time.toLowerCase()}`
+				: ''}{meta.requiresPython ? ', with Python practice' : ''}
+		</p>
+	</div>
+</header>
 
-			<div class="flex flex-wrap items-center gap-6">
-				{#if meta.time}
-					<div class="flex items-center gap-2 text-slate-600">
-						<Clock size={18} />
-						<span class="font-medium">{meta.time}</span>
-					</div>
-				{/if}
-				{#if meta.requiresPython}
-					<div class="flex items-center gap-2 text-slate-600">
-						<span
-							class="flex h-5 w-5 items-center justify-center rounded bg-blue-100 text-[10px] font-bold text-blue-600"
-							>PY</span
-						>
-						<span class="font-medium">Python Sandbox Active</span>
-					</div>
-				{/if}
-			</div>
-		</div>
+<div class="wrap grid gap-12 py-12 md:py-16 lg:grid-cols-[14rem_minmax(0,46rem)] lg:gap-20">
+	<nav aria-label="In this lesson" class="hidden lg:block">
+		<ul class="sticky top-28 space-y-1 text-lg">
+			{#each [...sections, { id: 'quiz', text: 'Quiz' }] as section (section.id)}
+				<li>
+					<a
+						href="#{section.id}"
+						aria-current={active === section.id ? 'true' : undefined}
+						class="block border-l-4 py-2 pl-4 leading-snug transition-colors duration-300 hover:text-blue-700 {active ===
+						section.id
+							? 'border-ink font-bold'
+							: 'border-slate-200 text-slate-700'}">{section.text}</a
+					>
+				</li>
+			{/each}
+		</ul>
+	</nav>
 
-		<!--
-			MDsveX Magic Happens Here!
-			We inject standard Tailwind Typography (prose) to style the raw markdown,
-			and render the dynamic Content component directly.
-		-->
+	<div class="min-w-0">
 		<article
-			class="prose prose-lg max-w-none prose-slate prose-headings:font-bold prose-h2:text-3xl prose-a:text-blue-600 hover:prose-a:text-blue-500"
+			bind:this={article}
+			class="prose prose-lg max-w-none prose-slate md:prose-xl prose-headings:font-bold prose-headings:tracking-tight prose-h2:text-3xl md:prose-h2:text-4xl prose-a:text-blue-700 prose-code:rounded prose-code:bg-slate-200 prose-code:px-1.5 prose-code:py-0.5 prose-code:before:content-none prose-code:after:content-none"
 		>
 			{#key path}<svelte:component this={Content} />{/key}
 		</article>
@@ -80,29 +112,58 @@
 			{#key path}<Quiz questions={quizzes[path]} />{/key}
 		{/if}
 
-		<!-- Module Completion -->
-		<div class="mt-16 border-t border-slate-200 pt-12 text-center">
-			<div class="flex flex-wrap items-center justify-center gap-4">
+		<section
+			class="mt-10 rounded-xl p-7 transition-colors duration-500 md:p-10 {done
+				? 'bg-leaf'
+				: 'bg-slate-100'}"
+		>
+			<h2 class="text-2xl font-bold md:text-3xl">
+				{done ? 'Lesson complete' : 'Finished this lesson?'}
+			</h2>
+			<p class="mt-2 text-lg" aria-live="polite">
+				{done
+					? `You have completed ${doneCount} of ${data.modules.length} lessons.`
+					: 'Mark it as complete to track your progress in this browser.'}
+			</p>
+			<div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
 				<button
-					on:click={() => progress.toggle(path)}
+					type="button"
 					aria-pressed={done}
-					class="inline-flex items-center gap-2 rounded-full px-8 py-4 text-lg font-bold text-slate-900 transition-all {done
-						? 'border border-slate-200 bg-white hover:bg-slate-100'
-						: 'bg-[#4ADE80] shadow-lg shadow-green-900/20 hover:scale-105 hover:bg-[#22c55e]'}"
+					on:click={() => progress.toggle(path)}
+					class="btn {done ? 'btn-line' : 'btn-dark'}"
 				>
-					<CheckCircle2 size={24} class={done ? 'text-green-500' : ''} />
-					{done ? 'Completed' : 'Mark as Complete'}
+					{#if done}
+						<svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" aria-hidden="true">
+							<path
+								in:draw={{ duration: ms(450), easing: cubicOut }}
+								d="M5 12.5 10 17.5 19 7.5"
+								stroke="currentColor"
+								stroke-width="3"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							/>
+						</svg>
+					{/if}
+					{done ? 'Completed' : 'Mark as complete'}
 				</button>
-				{#if next}
-					<a
-						href="/learn/{next.path}"
-						class="inline-flex items-center gap-2 rounded-full bg-blue-600 px-8 py-4 text-lg font-bold text-white transition-all hover:bg-blue-700"
-					>
-						Next Module <ArrowRight size={20} />
-					</a>
+				{#if !done && next}
+					<a href="/learn/{next.path}" class="link text-lg">Skip to the next lesson</a>
 				{/if}
 			</div>
-			<p class="mt-4 text-sm font-medium text-slate-500">Progress is saved in this browser only.</p>
-		</div>
+			{#if done}
+				<div transition:slide={{ duration: ms(400), easing: cubicOut }}>
+					<div class="mt-8 border-t border-ink/25 pt-6">
+						{#if next}
+							<p class="text-lg">Next lesson</p>
+							<p class="mt-1 text-2xl font-bold">{next.title}</p>
+							<a href="/learn/{next.path}" class="btn btn-dark mt-5">Go to the next lesson</a>
+						{:else}
+							<p class="text-xl font-bold">That was the last lesson.</p>
+							<a href="/learn" class="btn btn-dark mt-5">See all your progress</a>
+						{/if}
+					</div>
+				</div>
+			{/if}
+		</section>
 	</div>
 </div>

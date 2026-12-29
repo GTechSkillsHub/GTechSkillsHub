@@ -1,252 +1,272 @@
 <script lang="ts">
-	import Seo from '$lib/components/Seo.svelte';
-	import type { ActionData } from './$types';
-	import Reveal from '$lib/components/Reveal.svelte';
-	import { siteData } from '$lib/data';
-	import { CheckCircle2, ArrowRight } from 'lucide-svelte';
+	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import Alert from '$lib/components/Alert.svelte';
+	import { page } from '$app/stores';
+	import FormMessage from '$lib/components/FormMessage.svelte';
+	import Sent from '$lib/components/Sent.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import SubmitButton from '$lib/components/SubmitButton.svelte';
+	import { siteData } from '$lib/data';
+	import { fromForm, submitter } from '$lib/submit';
+	import type { ActionData } from './$types';
 
-	const { hero, requirements, steps } = siteData.applyPage;
 	export let form: ActionData;
 	export let data;
 	$: ({ programs } = data);
 
-	let selectedProgram = '';
+	const { hero, requirements } = siteData.applyPage;
+	const steps = ['About you', 'How to reach you', 'Your goals'];
 
-	// form state
-	let name = '';
-	let age: number | '' = '';
-	let phone = '';
-	let location = '';
-	let motivation = '';
-	let isSubmitting = false;
-	// Alert State
-	let alertVisible = !!form?.message;
-	let alertType: 'success' | 'error' = form?.success === false ? 'error' : 'success';
-	let alertMessage = form?.message ?? '';
+	const asked = $page.url.searchParams.get('program') ?? '';
+	let program = data.programs.some((p) => p.title === asked) ? asked : '';
 
-	function triggerAlert(type: 'success' | 'error', msg: string) {
-		alertType = type;
-		alertMessage = msg;
-		alertVisible = true;
-		setTimeout(() => (alertVisible = false), 5000);
+	let { status, message } = fromForm(form);
+	let stepped = false; // without JavaScript, all three parts show at once
+	let step = 0;
+	let back = false;
+	let groups: HTMLFieldSetElement[] = [];
+
+	onMount(() => (stepped = true));
+
+	const onSubmit = submitter((s, m) => ([status, message] = [s, m]));
+
+	function isValid(i: number) {
+		const fields = groups[i].querySelectorAll<HTMLInputElement>('input, select, textarea');
+		return [...fields].every((field) => field.reportValidity());
 	}
 
-	const handleSubmit: SubmitFunction = () => {
-		isSubmitting = true;
-		return async ({ result }) => {
-			isSubmitting = false;
-			if (result.type === 'success') {
-				triggerAlert('success', result.data?.message);
-				name = phone = location = selectedProgram = motivation = '';
-				age = '';
-			} else if (result.type === 'failure') {
-				triggerAlert('error', result.data?.message);
-			} else {
-				triggerAlert('error', 'Could not reach the server. Please try again.');
-			}
-		};
-	};
+	async function go(to: number) {
+		if (to > step && !isValid(step)) return;
+		back = to < step;
+		step = to;
+		status = 'idle';
+		await tick();
+		groups[step].querySelector<HTMLElement>('input, select')?.focus();
+	}
+
+	function onKeydown(event: KeyboardEvent) {
+		const inTextarea = event.target instanceof HTMLTextAreaElement;
+		const onButton = event.target instanceof HTMLButtonElement;
+		if (event.key === 'Enter' && stepped && step < 2 && !inTextarea && !onButton) {
+			event.preventDefault();
+			go(step + 1);
+		}
+	}
+
+	function restart() {
+		status = 'idle';
+		step = 0;
+		program = '';
+	}
 </script>
 
 <Seo title="Apply" description={hero.subtitle} />
 
-<Alert
-	visible={alertVisible}
-	type={alertType}
-	message={alertMessage}
-	onClose={() => (alertVisible = false)}
-/>
-
-<div class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900">
-	<section
-		class="relative flex-shrink-0 overflow-hidden rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12"
+<div class="lg:grid lg:min-h-screen lg:grid-cols-[2fr_3fr]">
+	<div
+		class="bg-leaf px-6 pt-32 pb-12 md:px-12 md:pt-44 lg:pb-20 lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))]"
 	>
-		<div
-			class="pointer-events-none absolute top-0 right-0 h-full w-2/3 bg-gradient-to-l from-blue-900/20 to-transparent"
-		></div>
-		<div class="relative z-10 mx-auto max-w-7xl text-center">
-			<Reveal>
-				<span
-					class="mb-6 inline-block rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-bold tracking-widest text-[#4ADE80] uppercase"
+		<div class="enter lg:sticky lg:top-40">
+			<h1 class="title">{hero.title}</h1>
+			<p class="mt-5 max-w-md text-xl leading-relaxed">{hero.subtitle}</p>
+			<div>
+				<h2 class="mt-10 text-xl font-bold">Who can join</h2>
+				<ul class="mt-3 list-disc space-y-1.5 pl-5 text-lg leading-relaxed">
+					{#each requirements as requirement}
+						<li>{requirement}</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
+	</div>
+
+	<div class="px-6 py-14 md:px-12 lg:pt-44 lg:pr-[max(3rem,calc((100vw-80rem)/2+3rem))] lg:pl-20">
+		{#if status === 'sent'}
+			<Sent
+				title="Application received"
+				{message}
+				again="Send another application"
+				onAgain={restart}
+			>
+				<a href="/learn" class="btn">Start a free lesson</a>
+			</Sent>
+		{:else}
+			<!-- Enter moves to the next step, as people expect in a form -->
+			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+			<form method="POST" use:enhance={onSubmit} on:keydown={onKeydown} class="max-w-xl">
+				<div class="hidden" aria-hidden="true">
+					<label
+						>Leave this empty <input
+							type="text"
+							name="website"
+							tabindex="-1"
+							autocomplete="off"
+						/></label
+					>
+				</div>
+
+				{#if stepped}
+					<div class="mb-10">
+						<div class="flex gap-2" aria-hidden="true">
+							{#each steps as _, i}
+								<span class="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+									<span
+										class="block h-full origin-left bg-ink transition-transform duration-500 ease-settle"
+										style:transform="scaleX({i <= step ? 1 : 0})"
+									></span>
+								</span>
+							{/each}
+						</div>
+						<p class="mt-3 text-lg text-slate-700" aria-live="polite">
+							Step {step + 1} of {steps.length}
+						</p>
+					</div>
+				{/if}
+
+				<fieldset
+					bind:this={groups[0]}
+					hidden={stepped && step !== 0}
+					class="step space-y-7"
+					class:back
 				>
-					{hero.tag}
-				</span>
-				<h1 class="mb-6 text-4xl leading-tight font-bold md:text-6xl">
-					{hero.title}
-				</h1>
-				<p class="mx-auto max-w-2xl text-xl leading-relaxed text-slate-300">
-					{hero.subtitle}
-				</p>
-			</Reveal>
-		</div>
-	</section>
+					<legend class="heading mb-7">{steps[0]}</legend>
+					<div>
+						<label for="name" class="label">Full name</label>
+						<input
+							id="name"
+							name="name"
+							autocomplete="name"
+							maxlength="120"
+							required
+							class="input"
+						/>
+					</div>
+					<div>
+						<label for="age" class="label">Age</label>
+						<input
+							id="age"
+							type="number"
+							inputmode="numeric"
+							name="age"
+							min="16"
+							max="100"
+							required
+							aria-describedby="age-help"
+							class="input max-w-32"
+						/>
+						<p id="age-help" class="mt-2 text-lg text-slate-700">You must be at least 16.</p>
+					</div>
+				</fieldset>
 
-	<section class="flex-grow px-6 py-12 md:px-12">
-		<div class="mx-auto grid max-w-7xl items-start gap-12 lg:grid-cols-5">
-			<div class="flex flex-col gap-8 lg:col-span-2">
-				<Reveal>
-					<div class="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-sm">
-						<h3 class="mb-6 text-xl font-bold text-slate-900">Who can apply?</h3>
-						<ul class="space-y-4">
-							{#each requirements as req}
-								<li class="flex items-start gap-3">
-									<CheckCircle2 class="mt-1 shrink-0 text-[#4ADE80]" size={20} />
-									<span class="font-medium text-slate-600">{req}</span>
-								</li>
+				<fieldset
+					bind:this={groups[1]}
+					hidden={stepped && step !== 1}
+					class="step space-y-7"
+					class:back
+					class:mt-14={!stepped}
+				>
+					<legend class="heading mb-7">{steps[1]}</legend>
+					<div>
+						<label for="phone" class="label">Phone or WhatsApp number</label>
+						<input
+							id="phone"
+							type="tel"
+							name="phone"
+							autocomplete="tel"
+							minlength="5"
+							maxlength="40"
+							placeholder="+250"
+							required
+							aria-describedby="phone-help"
+							class="input"
+						/>
+						<p id="phone-help" class="mt-2 text-lg text-slate-700">
+							We use it only to contact you about your application.
+						</p>
+					</div>
+					<div>
+						<label for="location" class="label">Where do you live?</label>
+						<select id="location" name="location" required class="input">
+							<option value="">Choose a place</option>
+							<option>Mahama Refugee Camp</option>
+							<option>Kirehe District (Host Community)</option>
+							<option>Other</option>
+						</select>
+					</div>
+				</fieldset>
+
+				<fieldset
+					bind:this={groups[2]}
+					hidden={stepped && step !== 2}
+					class="step space-y-7"
+					class:back
+					class:mt-14={!stepped}
+				>
+					<legend class="heading mb-7">{steps[2]}</legend>
+					<div>
+						<label for="program" class="label">Which program do you want?</label>
+						<select id="program" name="program" bind:value={program} required class="input">
+							<option value="">Choose a program</option>
+							{#each programs as prog}
+								<option value={prog.title}>{prog.title} ({prog.duration})</option>
 							{/each}
-						</ul>
+						</select>
 					</div>
-				</Reveal>
-
-				<Reveal delay={0.1}>
-					<div class="relative overflow-hidden rounded-[2rem] bg-[#0F172A] p-8 text-white">
-						<h3 class="relative z-10 mb-6 text-xl font-bold">Application Process</h3>
-						<div class="relative z-10 space-y-6">
-							{#each steps as step}
-								<div class="flex items-center gap-4">
-									<div
-										class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 font-bold text-[#4ADE80]"
-									>
-										{step.num}
-									</div>
-									<p class="font-medium text-slate-300">{step.text}</p>
-								</div>
-							{/each}
-						</div>
+					<div>
+						<label for="motivation" class="label">Why do you want to join?</label>
+						<textarea
+							id="motivation"
+							name="motivation"
+							rows="5"
+							maxlength="5000"
+							required
+							aria-describedby="motivation-help"
+							class="input"
+						></textarea>
+						<p id="motivation-help" class="mt-2 text-lg text-slate-700">
+							A few simple sentences are enough.
+						</p>
 					</div>
-				</Reveal>
-			</div>
+				</fieldset>
 
-			<div class="lg:col-span-3">
-				<Reveal delay={0.2}>
-					<div class="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-2xl md:p-12">
-						<div class="mb-8">
-							<h2 class="mb-2 text-3xl font-bold text-slate-900">Student Registration</h2>
-							<p class="text-slate-500">Fill in your details correctly. All fields are required.</p>
-						</div>
+				<div class="mt-8"><FormMessage {status} {message} /></div>
 
-						<form class="space-y-6" method="POST" use:enhance={handleSubmit}>
-							<div class="hidden" aria-hidden="true">
-								<label
-									>Leave this empty <input
-										type="text"
-										name="website"
-										tabindex="-1"
-										autocomplete="off"
-									/></label
-								>
-							</div>
-							<div class="grid gap-6 md:grid-cols-2">
-								<div class="space-y-2">
-									<label for="name" class="ml-1 text-sm font-bold text-slate-700">Full Name</label>
-									<input
-										type="text"
-										id="name"
-										bind:value={name}
-										name="name"
-										required
-										placeholder="Enter your full name"
-										class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
-									/>
-								</div>
-								<div class="space-y-2">
-									<label for="age" class="ml-1 text-sm font-bold text-slate-700">Age</label>
-									<input
-										type="number"
-										id="age"
-										bind:value={age}
-										name="age"
-										required
-										min="16"
-										max="100"
-										placeholder="e.g. 21"
-										class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
-									/>
-								</div>
-							</div>
-
-							<div class="grid gap-6 md:grid-cols-2">
-								<div class="space-y-2">
-									<label for="phone" class="ml-1 text-sm font-bold text-slate-700"
-										>Phone / WhatsApp</label
-									>
-									<input
-										type="tel"
-										id="phone"
-										bind:value={phone}
-										name="phone"
-										required
-										placeholder="+250..."
-										class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
-									/>
-								</div>
-								<div class="space-y-2">
-									<label for="location" class="ml-1 text-sm font-bold text-slate-700"
-										>Location</label
-									>
-									<select
-										id="location"
-										bind:value={location}
-										name="location"
-										required
-										class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
-									>
-										<option value="" disabled>Select location</option>
-										<option>Mahama Refugee Camp</option>
-										<option>Kirehe District (Host Community)</option>
-										<option>Other</option>
-									</select>
-								</div>
-							</div>
-
-							<div class="space-y-2">
-								<label for="program" class="ml-1 text-sm font-bold text-slate-700"
-									>Which Program?</label
-								>
-								<select
-									id="program"
-									bind:value={selectedProgram}
-									name="program"
-									required
-									class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
-								>
-									<option value="" disabled>Select a program</option>
-									{#each programs as prog}
-										<option value={prog.title}>{prog.title} ({prog.duration})</option>
-									{/each}
-								</select>
-							</div>
-
-							<div class="space-y-2">
-								<label for="motivation" class="ml-1 text-sm font-bold text-slate-700"
-									>Why do you want to join?</label
-								>
-								<textarea
-									id="motivation"
-									bind:value={motivation}
-									name="motivation"
-									required
-									rows="4"
-									placeholder="Tell us about your goals..."
-									class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-all focus:border-transparent focus:ring-2 focus:ring-[#4ADE80] focus:outline-none"
-								></textarea>
-							</div>
-
-							<button
-								type="submit"
-								disabled={isSubmitting}
-								class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4ADE80] py-4 font-bold text-slate-900 shadow-lg shadow-green-900/10 transition-all hover:scale-[1.02] hover:bg-[#22c55e] disabled:opacity-60"
-							>
-								{isSubmitting ? 'Submitting...' : 'Submit Application'}
-								<ArrowRight size={20} />
-							</button>
-						</form>
-					</div>
-				</Reveal>
-			</div>
-		</div>
-	</section>
+				<div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+					{#if stepped && step < 2}
+						<button type="button" class="btn btn-dark" on:click={() => go(step + 1)}>Next</button>
+					{:else}
+						<SubmitButton {status} label="Send application" class="btn-dark" />
+					{/if}
+					{#if stepped && step > 0}
+						<button
+							type="button"
+							class="link min-h-11 cursor-pointer text-lg"
+							on:click={() => go(step - 1)}>Back</button
+						>
+					{/if}
+				</div>
+			</form>
+		{/if}
+	</div>
 </div>
+
+<style>
+	.step:not([hidden]) {
+		animation: from-right 0.45s var(--ease-settle);
+	}
+	.step.back:not([hidden]) {
+		animation-name: from-left;
+	}
+	@keyframes from-right {
+		from {
+			opacity: 0;
+			transform: translateX(32px);
+		}
+	}
+	@keyframes from-left {
+		from {
+			opacity: 0;
+			transform: translateX(-32px);
+		}
+	}
+</style>

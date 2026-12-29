@@ -1,128 +1,133 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
 	import Seo from '$lib/components/Seo.svelte';
-	import Photo from '$lib/components/Photo.svelte';
-	import { isClosed } from '$lib/opportunities';
-	import Reveal from '$lib/components/Reveal.svelte';
 	import { siteData } from '$lib/data';
-	import { ArrowRight, Calendar, Tag } from 'lucide-svelte';
+	import { cubicOut, ms } from '$lib/motion';
+	import { daysLeft, deadlineText, isClosed } from '$lib/opportunities';
 
-	// Receive the live database data from +page.server.ts
 	export let data;
-	// Open opportunities first; closed ones stay listed for reference.
-	$: opportunities = [...data.opportunities].sort(
-		(a, b) => Number(isClosed(a.deadline)) - Number(isClosed(b.deadline))
-	);
+	const { hero } = siteData.opportunitiesPage;
 
-	// Keep the static hero text and steps from siteData for now
-	const { hero, howItWorks } = siteData.opportunitiesPage;
+	let category = 'All';
+	let showClosed = false;
+
+	$: all = data.opportunities.map((o) => ({
+		...o,
+		closed: isClosed(o.deadline),
+		left: daysLeft(o.deadline)
+	}));
+	$: closedCount = all.filter((o) => o.closed).length;
+	$: pool = all.filter((o) => showClosed || !o.closed);
+	$: categories = ['All', ...new Set(pool.map((o) => o.category as string))];
+	$: if (!categories.includes(category)) category = 'All';
+	// Closing soonest first, then those without a date, then closed ones.
+	$: shown = pool
+		.filter((o) => category === 'All' || o.category === category)
+		.sort((a, b) => Number(a.closed) - Number(b.closed) || (a.left ?? 9999) - (b.left ?? 9999));
 </script>
 
 <Seo title="Opportunities" description={hero.subtitle} />
 
-<div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
-	<section
-		class="relative overflow-hidden rounded-b-[3rem] bg-[#0F172A] px-6 pt-48 pb-24 text-white md:px-12"
-	>
-		<div
-			class="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/80 to-transparent"
-		></div>
+<section class="wrap enter pt-36 pb-12 md:pt-48">
+	<h1 class="title max-w-4xl">{hero.title}</h1>
+	<p class="mt-5 max-w-xl text-xl leading-relaxed text-slate-700">{hero.subtitle}</p>
+</section>
 
-		<div class="relative z-10 mx-auto max-w-7xl text-center">
-			<Reveal>
-				<span
-					class="mb-6 inline-block rounded-full border border-white/20 bg-white/5 px-3 py-1 text-sm font-bold tracking-widest text-[#4ADE80] uppercase"
+{#if all.length}
+	<section class="wrap pb-24 md:pb-32">
+		<div class="flex flex-wrap items-center gap-x-8 gap-y-5 border-b-2 border-ink pb-6">
+			<fieldset class="flex flex-wrap gap-2">
+				<legend class="sr-only">Type of opportunity</legend>
+				{#each categories as name (name)}
+					<label
+						class="choice !min-h-11 !rounded-full !py-1.5"
+						animate:flip={{ duration: ms(300) }}
+					>
+						<input
+							type="radio"
+							name="category"
+							value={name}
+							bind:group={category}
+							class="sr-only"
+						/>
+						{name}
+					</label>
+				{/each}
+			</fieldset>
+			{#if closedCount}
+				<label class="flex min-h-11 cursor-pointer items-center gap-3 text-lg">
+					<input
+						type="checkbox"
+						bind:checked={showClosed}
+						class="h-6 w-6 rounded border-slate-500 text-blue-700"
+					/>
+					Show closed ({closedCount})
+				</label>
+			{/if}
+			<p aria-live="polite" class="text-lg text-slate-700 lg:ml-auto">
+				{shown.length === 1 ? '1 opportunity' : `${shown.length} opportunities`}
+			</p>
+		</div>
+
+		<ul>
+			{#each shown as opp (opp.id)}
+				<li
+					animate:flip={{ duration: ms(450), easing: cubicOut }}
+					in:fade={{ duration: ms(300), delay: ms(120) }}
+					out:fade={{ duration: ms(120) }}
+					class="border-b border-slate-300 bg-white"
 				>
-					{hero.tag}
-				</span>
-				<h1 class="mb-6 text-4xl leading-tight font-bold md:text-6xl">
-					{hero.title}
-				</h1>
-				<p class="mx-auto max-w-2xl text-xl leading-relaxed text-slate-300">
-					{hero.subtitle}
-				</p>
-			</Reveal>
-		</div>
-	</section>
-
-	<section class="relative z-20 -mt-12 mb-20 px-6 md:px-12">
-		<div class="mx-auto max-w-6xl rounded-[2rem] border border-slate-100 bg-white p-12 shadow-xl">
-			<div
-				class="grid gap-12 divide-y divide-slate-100 text-center md:grid-cols-3 md:divide-x md:divide-y-0"
-			>
-				{#each howItWorks as step, i}
-					<div class="px-4 pt-8 md:pt-0">
-						<span class="mb-4 block text-6xl font-black text-slate-100">{step.step}</span>
-						<h3 class="mb-2 text-xl font-bold text-slate-900">{step.title}</h3>
-						<p class="text-slate-500">{step.desc}</p>
-					</div>
-				{/each}
-			</div>
-		</div>
-	</section>
-
-	<section class="px-6 pb-32 md:px-12">
-		<div class="mx-auto max-w-7xl">
-			<Reveal>
-				<div class="mb-12">
-					<h2 class="text-3xl font-bold text-slate-900">Latest Openings</h2>
-					<p class="text-slate-600">Closed opportunities are listed last.</p>
-				</div>
-			</Reveal>
-
-			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-				{#each opportunities as opp, i}
-					<Reveal delay={i * 0.1}>
-						<div
-							class="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl"
-						>
-							<div class="relative h-56 overflow-hidden bg-slate-200">
-								<Photo src={opp.image_url} />
-								<div
-									class="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-widest text-blue-600 uppercase shadow-sm backdrop-blur"
+					<a
+						href="/opportunities/{opp.id}"
+						class="group grid gap-x-12 gap-y-3 py-8 md:grid-cols-[1fr_16rem] md:py-10"
+					>
+						<div>
+							<h2
+								class="text-2xl leading-tight font-bold md:text-4xl {opp.closed
+									? 'text-slate-600'
+									: ''}"
+							>
+								<span data-subject class="inline-block transition-colors group-hover:text-blue-700"
+									>{opp.title}</span
 								>
-									{opp.category}
-								</div>
-							</div>
-
-							<div class="flex flex-grow flex-col p-8">
-								<h3
-									class="mb-3 text-xl font-bold text-slate-900 transition-colors group-hover:text-blue-600"
-								>
-									{opp.title}
-								</h3>
-								<p class="mb-4 text-sm font-bold tracking-wider text-slate-500 uppercase">
-									{opp.provider}
-								</p>
-								<p class="mb-8 line-clamp-3 flex-grow text-slate-600">
-									{opp.description}
-								</p>
-
-								<div class="mb-6 h-px w-full bg-slate-100"></div>
-
-								<div class="mb-6 flex items-center justify-between text-sm">
-									<div class="flex items-center gap-2 text-slate-500">
-										<Calendar size={16} />
-										<span class="font-bold text-slate-700"
-											>{opp.deadline}{isClosed(opp.deadline) ? ' (closed)' : ''}</span
-										>
-									</div>
-									<div class="flex items-center gap-2 text-slate-500">
-										<Tag size={16} />
-										<span class="font-bold text-slate-700">{opp.value}</span>
-									</div>
-								</div>
-
-								<a
-									href="/opportunities/{opp.id}"
-									class="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 py-3 text-sm font-bold text-slate-900 transition-all hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white"
-								>
-									View Details <ArrowRight size={16} class="ml-2" />
-								</a>
-							</div>
+							</h2>
+							<p class="mt-3 max-w-2xl text-lg leading-relaxed text-slate-700">{opp.description}</p>
 						</div>
-					</Reveal>
-				{/each}
-			</div>
-		</div>
+						<div class="text-lg md:pt-1">
+							<p class="font-bold">{opp.value}</p>
+							<p class="text-slate-700">{opp.category}, {opp.provider}</p>
+							<p class="mt-2 {opp.closed ? 'text-red-800' : 'text-green-900'} font-bold">
+								{#if opp.closed}
+									Closed {opp.deadline}
+								{:else if opp.left !== null && opp.left <= 30}
+									{opp.left === 0 ? 'Closes today' : `${opp.left} days left`}
+								{:else}
+									{deadlineText(opp.deadline)}
+								{/if}
+							</p>
+						</div>
+					</a>
+				</li>
+			{:else}
+				<li class="py-14 text-xl">Nothing is open right now. Please check again soon.</li>
+			{/each}
+		</ul>
 	</section>
-</div>
+{:else}
+	<p class="wrap pb-24 text-xl">
+		There are no opportunities to show right now. Please check again soon.
+	</p>
+{/if}
+
+<section class="bg-slate-100">
+	<div class="wrap grid gap-6 py-16 md:grid-cols-[1fr_auto] md:items-center md:py-20">
+		<div>
+			<h2 class="heading">Prepare before you apply</h2>
+			<p class="mt-3 max-w-xl text-xl text-slate-700">
+				Our free lessons cover your CV, your personal pitch and interviews.
+			</p>
+		</div>
+		<a href="/learn/phase-3/module-13" class="btn justify-self-start">Start with your CV</a>
+	</div>
+</section>

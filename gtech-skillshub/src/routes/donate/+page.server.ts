@@ -1,8 +1,7 @@
 import type { Actions } from './$types';
 import { field, invalid, isBot, isEmail, save, within } from '$lib/server/forms';
 
-const success =
-	'Thank you for your pledge! No payment has been taken. We will email you about how to give.';
+const success = 'Thank you. No payment has been taken. We will email you about how to give.';
 
 export const actions: Actions = {
 	default: async ({ request }) => {

@@ -3,8 +3,7 @@ import { siteData } from '$lib/data';
 import { supabase } from '$lib/supabaseClient';
 import { field, invalid, isBot, save, within } from '$lib/server/forms';
 
-const success =
-	'Application submitted successfully! We will review your application and contact you soon.';
+const success = 'We will review your application and contact you soon.';
 
 export const load: PageServerLoad = async () => {
 	const { data, error } = await supabase

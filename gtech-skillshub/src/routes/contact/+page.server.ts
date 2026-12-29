@@ -1,7 +1,7 @@
 import type { Actions } from './$types';
 import { field, invalid, isBot, isEmail, save, within } from '$lib/server/forms';
 
-const messageSent = 'Message sent successfully! We will get back to you soon.';
+const messageSent = 'Thank you. We will get back to you soon.';
 const subscribed = 'Thanks for subscribing! You are on the list.';
 
 export const actions: Actions = {
